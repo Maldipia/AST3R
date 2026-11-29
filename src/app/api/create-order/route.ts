@@ -1,124 +1,109 @@
 export const dynamic = 'force-dynamic';
 
 // src/app/api/create-order/route.ts
+// Prices, shipping, promo and totals are computed in the database
+// (create_order_secure). Browser-sent amounts are only compared, never stored.
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase';
 import { sendOrderConfirmation, sendAdminOrderAlert } from '@/lib/email';
 
+const CUSTOMER_ERRORS: Record<string, string> = {
+  INVALID_ORDER_CODE:       'Invalid order reference. Please try again.',
+  INVALID_PAYMENT_METHOD:   'Please choose a valid payment method.',
+  MISSING_CUSTOMER_DETAILS: 'Please complete your name, phone and address.',
+  EMPTY_CART:               'Your cart is empty.',
+  INVALID_QUANTITY:         'One of the quantities in your cart is not valid.',
+  PRODUCT_UNAVAILABLE:      'An item in your cart is no longer available.',
+  INVALID_REGION:           'Please select your shipping region again.',
+  PROMO_INVALID:            'That promo code can no longer be used.',
+  PRICE_CHANGED:            'Prices changed since you started checkout. Please review your order total and try again.',
+  OUT_OF_STOCK:             'Sorry, an item or size in your cart just sold out.',
+};
+
+function friendly(msg: string): { status: number; error: string; code: string } {
+  const code = (msg.match(/([A-Z_]{5,})/)?.[1]) || '';
+  if (CUSTOMER_ERRORS[code]) return { status: code === 'OUT_OF_STOCK' || code === 'PRICE_CHANGED' ? 409 : 400, error: CUSTOMER_ERRORS[code], code };
+  return { status: 500, error: 'Could not place the order. Please try again.', code: 'SERVER_ERROR' };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const { orderCode, orderForm, cart, total, promoData, giftWrap, giftMsg, method, proofPath } = body || {};
+    if (!orderForm || !Array.isArray(cart)) {
+      return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+    }
+    const methodType = String(method?.type || 'gcash').toLowerCase();
+
+    // Only accept proof paths in our own naming scheme (no full URLs, no traversal)
+    const safeProof = typeof proofPath === 'string' && /^proof-AST-[A-Z0-9]{8}\.[a-z0-9]{2,5}$/i.test(proofPath)
+      ? proofPath : null;
+
     const supabase = createServiceClient();
-
-    const {
-      orderCode, orderForm, cart,
-      total, subtotal, shippingFee, discount,
-      promoData, giftWrap, giftMsg,
-      method, proofUrl,
-    } = body;
-
-    // 1. Insert order
-    const { data: order, error: orderErr } = await supabase
-      .from('orders')
-      .insert({
-        order_code:          orderCode,
-        customer_name:       orderForm.customer_name,
-        contact_number:      orderForm.contact_number,
-        email:               orderForm.email || null,
-        address_full:        orderForm.address_full,
-        barangay:            orderForm.barangay || null,
-        notes:               orderForm.special_req || orderForm.notes || null,
-        special_req:         orderForm.special_req || null,
-        total_amount:        total,
-        subtotal:            subtotal,
-        shipping_fee:        shippingFee,
-        discount:            discount || 0,
-        promo_code:          promoData?.code || null,
-        gift_wrap:           giftWrap || false,
-        gift_message:        giftMsg || null,
-        region:              orderForm.region_label || orderForm.region_id || null,
-        courier:             orderForm.courier || null,
-        payment_method_type: method?.type || null,
-        payment_due_date:    method?.type === 'later'
-          ? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
-          : null,
-        status: 'pending',
-      })
-      .select('id')
-      .single();
-
-    if (orderErr) throw new Error(orderErr.message);
-
-    // 2. Insert order items
-    const items = cart.map((i: any) => ({
-      order_id: order.id,
-      sku:      i.sku,
-      quantity: i.quantity,
-      price:    i.price,
-      size:     i.size || null,
-    }));
-    const { error: itemErr } = await supabase.from('order_items').insert(items);
-    if (itemErr) throw new Error(itemErr.message);
-
-    // 3. Decrement inventory (non-blocking)
-    for (const item of cart) {
-      try {
-        await supabase.rpc('decrement_inventory', { p_sku: item.sku, p_qty: item.quantity });
-      } catch {}
-    }
-
-    // 4. Insert payment record
-    const { error: payErr } = await supabase.from('payments').insert({
-      order_id:          order.id,
-      payment_method:    method?.type || 'unknown',
-      amount:            total,
-      status:            'pending',
-      payment_proof_url: proofUrl || null,
+    const { data, error } = await supabase.rpc('create_order_secure', {
+      p: {
+        order_code:     orderCode,
+        payment_method: methodType,
+        region_id:      orderForm.region_id,
+        region_label:   orderForm.region_label,
+        courier:        orderForm.courier,
+        customer: {
+          customer_name:  orderForm.customer_name,
+          contact_number: orderForm.contact_number,
+          email:          orderForm.email,
+          address_full:   orderForm.address_full,
+          barangay:       orderForm.barangay,
+          notes:          orderForm.special_req || orderForm.notes,
+          special_req:    orderForm.special_req,
+        },
+        items: cart.map((i: any) => ({ sku: i.sku, quantity: i.quantity, size: i.size || null })),
+        gift_wrap:    !!giftWrap,
+        gift_message: giftMsg || null,
+        promo_code:   promoData?.code || null,
+        client_total: typeof total === 'number' ? total : null,
+        proof_path:   safeProof,
+      },
     });
-    if (payErr) throw new Error(payErr.message);
 
-    // 5. Update promo usage
-    if (promoData?.code) {
-      await supabase.from('promo_codes')
-        .update({ uses: (promoData.uses || 0) + 1 })
-        .eq('code', promoData.code);
+    if (error) {
+      const f = friendly(error.message || '');
+      if (f.status === 500) console.error('create-order error:', error);
+      return NextResponse.json({ error: f.error, code: f.code }, { status: f.status });
     }
 
-    // 6. Send emails (non-blocking — don't fail the order if email fails)
-    const emailOrder = {
-      order_code:     orderCode,
-      customer_name:  orderForm.customer_name,
-      email:          orderForm.email || '',
-      total_amount:   total,
-      subtotal,
-      shipping_fee:   shippingFee,
-      discount:       discount || 0,
-      payment_method: method?.label || method?.type || 'N/A',
-      region:         orderForm.region_label || '',
-      courier:        orderForm.courier || '',
-      address_full:   orderForm.address_full,
-      gift_wrap:      giftWrap || false,
-      gift_message:   giftMsg || '',
-      items: cart.map((i: any) => ({
-        name:     i.name || i.sku,
-        sku:      i.sku,
-        quantity: i.quantity,
-        price:    i.price,
-        size:     i.size || null,
-      })),
-    };
+    const result = data as any;
 
-    // Customer confirmation email
-    if (orderForm.email) {
-      sendOrderConfirmation(emailOrder).catch(e => console.error('Customer email failed:', e));
+    // Emails only for a newly created order (not for an idempotent retry)
+    if (!result.idempotent) {
+      const names = new Map(cart.map((i: any) => [i.sku, i.name]));
+      const { data: lines } = await supabase
+        .from('order_items').select('sku, quantity, price, size').eq('order_id', result.order_id);
+      const emailOrder = {
+        order_code:     result.order_code,
+        customer_name:  orderForm.customer_name,
+        contact_number: orderForm.contact_number,
+        email:          orderForm.email || '',
+        total_amount:   result.total,
+        subtotal:       result.subtotal,
+        shipping_fee:   result.shipping_fee,
+        discount:       result.discount,
+        payment_method: method?.label || methodType,
+        region:         orderForm.region_label || '',
+        courier:        orderForm.courier || '',
+        address_full:   orderForm.address_full,
+        gift_wrap:      !!giftWrap,
+        gift_message:   giftMsg || '',
+        items: (lines || []).map((l: any) => ({
+          name: names.get(l.sku) || l.sku, sku: l.sku, quantity: l.quantity, price: Number(l.price), size: l.size,
+        })),
+      };
+      if (orderForm.email) sendOrderConfirmation(emailOrder).catch(e => console.error('Customer email failed:', e));
+      sendAdminOrderAlert(emailOrder).catch(e => console.error('Admin email failed:', e));
     }
 
-    // Admin alert email
-    sendAdminOrderAlert(emailOrder).catch(e => console.error('Admin email failed:', e));
-
-    return NextResponse.json({ ok: true, order_code: orderCode });
+    return NextResponse.json({ ok: true, order_code: result.order_code, total: result.total });
   } catch (err: any) {
     console.error('create-order error:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: 'Could not place the order. Please try again.' }, { status: 500 });
   }
 }

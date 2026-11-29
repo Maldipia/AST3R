@@ -4,7 +4,6 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams }     from 'next/navigation';
 import Link                    from 'next/link';
-import { supabase }            from '@/lib/supabase';
 import { formatPrice, formatDate } from '@/lib/utils';
 import Header from '@/components/Header';
 
@@ -34,13 +33,13 @@ function TrackPageInner() {
   const track = async (orderCode: string) => {
     if (!orderCode.trim()) return;
     setLoading(true); setError(''); setOrder(null);
-    const { data, error: err } = await supabase
-      .from('orders')
-      .select(`*, order_items(sku, quantity, price, products(name, image_url)), payments(payment_method, status)`)
-      .eq('order_code', orderCode.trim().toUpperCase())
-      .single();
+    const res  = await fetch('/api/order-lookup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_code: orderCode.trim().toUpperCase() }),
+    }).catch(() => null);
+    const data = res && res.ok ? (await res.json()).order : null;
     setLoading(false);
-    if (err || !data) { setError('Order not found. Check your order code and try again.'); return; }
+    if (!data) { setError('Order not found. Check your order code and try again.'); return; }
     setOrder(data);
   };
 
@@ -50,16 +49,13 @@ function TrackPageInner() {
     if (!phoneSearch.trim()) return;
     setLoading(true); setError(''); setOrder(null); setOrders([]);
     const isEmail = phoneSearch.includes('@');
-    const query   = isEmail
-      ? `email=eq.${encodeURIComponent(phoneSearch.trim())}`
-      : `contact_number=eq.${phoneSearch.trim()}`;
-    const { data, error: err } = await supabase
-      .from('orders')
-      .select('*, order_items(sku, quantity, price, products(name)), payments(payment_method, status)')
-      .or(isEmail ? `email.eq.${phoneSearch.trim()}` : `contact_number.eq.${phoneSearch.trim()}`)
-      .order('created_at', { ascending: false });
+    const res  = await fetch('/api/order-lookup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contact: phoneSearch.trim() }),
+    }).catch(() => null);
+    const data: any[] = res && res.ok ? ((await res.json()).orders || []) : [];
     setLoading(false);
-    if (err || !data || data.length === 0) { setError('No orders found for that ' + (isEmail ? 'email' : 'phone number')); return; }
+    if (data.length === 0) { setError('No orders found for that ' + (isEmail ? 'email' : 'phone number')); return; }
     setOrders(data);
   };
 
@@ -106,8 +102,8 @@ function TrackPageInner() {
           {orders.length > 0 && !order && (
             <div className="space-y-4 animate-fade-up">
               <p className="text-sm text-brand-gray">{orders.length} order{orders.length !== 1 ? 's' : ''} found</p>
-              {orders.map(o => (
-                <button key={o.id} onClick={() => { setOrder(o); setOrders([]); }}
+              {orders.map((o, idx) => (
+                <button key={idx} onClick={() => { setOrder(o); setOrders([]); }}
                   className="w-full bg-white border border-brand-light p-5 text-left hover:border-brand-black transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="font-mono font-bold text-brand-black">{o.order_code}</p>

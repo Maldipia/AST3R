@@ -1,8 +1,8 @@
-'use client';
+export const dynamic = 'force-dynamic';
 
 // src/app/confirmation/[orderCode]/page.tsx
 import Link        from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { createServiceClient } from '@/lib/supabase';
 import { formatPrice, formatDate } from '@/lib/utils';
 
 export default async function ConfirmationPage({
@@ -12,19 +12,9 @@ export default async function ConfirmationPage({
 }) {
   const { orderCode } = params;
 
-  // Fetch order with items and payment
-  const { data: order } = await supabase
-    .from('orders')
-    .select(`
-      *,
-      order_items (
-        sku, quantity, price,
-        products ( name, image_url )
-      ),
-      payments ( payment_method, status )
-    `)
-    .eq('order_code', orderCode)
-    .single();
+  // Fetch order with items and payment (server-side; anon can no longer read orders)
+  const { data: order } = await createServiceClient()
+    .rpc('lookup_order', { p_order_code: orderCode, p_contact: null }) as { data: any };
 
   if (!order) {
     return (
