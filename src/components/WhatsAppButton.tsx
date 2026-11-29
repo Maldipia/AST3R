@@ -1,7 +1,11 @@
 // src/components/WhatsAppButton.tsx
 'use client';
 
+import { usePathname } from 'next/navigation';
+
 export default function WhatsAppButton() {
+  // customer chat button: not shown inside the admin
+  if (usePathname()?.startsWith('/admin')) return null;
   const waNumber = '639674000040';
   const waMessage = encodeURIComponent('Hi AST3R! I have a question about your products.');
 
