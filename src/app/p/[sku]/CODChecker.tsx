@@ -31,7 +31,7 @@ export default function CODChecker() {
           className="flex-1 border border-brand-light px-3 py-2 text-sm focus:outline-none focus:border-brand-black transition-colors"
         />
         <button onClick={check}
-          className="bg-brand-black text-white px-4 py-2 text-xs tracking-widest uppercase hover:bg-brand-orange transition-colors">
+          className="bg-brand-green text-white px-4 py-2 text-xs tracking-widest uppercase hover:bg-brand-orange-light transition-colors">
           Check
         </button>
       </div>

@@ -31,10 +31,10 @@ export default function FlashSaleBanner({ sale }: { sale: FlashSale | null }) {
   const pad = (n: number) => String(n).padStart(2, '0');
 
   return (
-    <div className="bg-brand-black text-white py-2.5 px-4 text-center">
+    <div className="bg-brand-green text-white py-2.5 px-4 text-center">
       <div className="max-w-7xl mx-auto flex items-center justify-center gap-4 flex-wrap">
         <div>
-          <span className="text-brand-orange text-[10px] tracking-[0.3em] uppercase font-medium mr-2">⚡ {sale.title}</span>
+          <span className="text-brand-gold text-[10px] tracking-[0.3em] uppercase font-medium mr-2">{sale.title}</span>
           <span className="text-white/70 text-xs">{sale.subtitle}</span>
         </div>
         {sale.ends_at && (
@@ -48,7 +48,7 @@ export default function FlashSaleBanner({ sale }: { sale: FlashSale | null }) {
             ))}
           </div>
         )}
-        <a href="#collections" className="text-brand-orange text-[10px] tracking-[0.2em] uppercase font-medium border-b border-brand-orange/40 hover:border-brand-orange transition-colors">
+        <a href="/#shop-sale" className="text-brand-gold text-[10px] tracking-[0.2em] uppercase font-medium border-b border-brand-gold/40 hover:border-brand-gold transition-colors">
           Shop Now →
         </a>
       </div>

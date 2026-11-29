@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@400;500;600&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,14 +6,17 @@
 /* ── CSS Variables ─────────────────────────────────────────── */
 :root {
   --font-cormorant: 'Cormorant Garamond', serif;
-  --font-dm-sans:   'DM Sans', sans-serif;
+  --font-inter:     'Inter', sans-serif;
 
-  --black:   #0A0A0A;
-  --white:   #FAFAF8;
-  --cream:   #F2F0EC;
-  --gray:    #8A8A8A;
-  --light:   #D4D4CF;
-  --orange:  #E8571A;
+  /* AST3R brand bible palette */
+  --black:   #171717;
+  --white:   #FBF6F2;
+  --cream:   #F3ECE4;
+  --gray:    #5C5C5C;
+  --light:   #E0D6CB;
+  --orange:  #0B2812; /* legacy name: Forest Green accent */
+  --green:   #0B2812;
+  --gold:    #BDA372;
 
   --transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -27,7 +30,7 @@ html {
 }
 
 body {
-  font-family: var(--font-dm-sans);
+  font-family: var(--font-inter);
   background-color: var(--white);
   color: var(--black);
   line-height: 1.6;
@@ -35,12 +38,12 @@ body {
 
 /* ── Typography ─────────────────────────────────────────────── */
 .font-serif     { font-family: var(--font-cormorant); }
-.font-sans      { font-family: var(--font-dm-sans); }
+.font-sans      { font-family: var(--font-inter); }
 
 .display-xl {
   font-family: var(--font-cormorant);
   font-size: clamp(3rem, 8vw, 6rem);
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
@@ -65,20 +68,20 @@ body {
   /* Buttons */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2;
-    @apply bg-brand-black text-brand-white;
-    @apply px-8 py-4 text-sm font-medium tracking-widest uppercase;
-    @apply transition-all duration-300;
-    @apply hover:bg-brand-orange;
+    @apply text-brand-white;
+    @apply px-8 py-4 text-sm font-semibold tracking-wide;
+    @apply bg-brand-green transition-all duration-300;
+    @apply hover:bg-brand-orange-light;
     @apply disabled:opacity-40 disabled:cursor-not-allowed;
     @apply active:scale-[0.98];
   }
 
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2;
-    @apply border border-brand-black text-brand-black;
-    @apply px-8 py-4 text-sm font-medium tracking-widest uppercase;
+    @apply border border-brand-green text-brand-green;
+    @apply px-8 py-4 text-sm font-semibold tracking-wide;
     @apply transition-all duration-300;
-    @apply hover:bg-brand-black hover:text-brand-white;
+    @apply hover:bg-brand-green hover:text-brand-white;
     @apply disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
@@ -130,9 +133,14 @@ body {
     @apply w-full h-px bg-brand-light my-8;
   }
 
-  /* Orange accent line */
+  /* Gold accent rule (brand bible: gold for rules and details) */
   .accent-line {
-    @apply block w-12 h-0.5 bg-brand-orange;
+    @apply block w-10 h-px bg-brand-gold;
+  }
+
+  /* Small uppercase label */
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.14em] uppercase;
   }
 }
 
@@ -140,9 +148,9 @@ body {
 .skeleton {
   background: linear-gradient(
     90deg,
-    #e8e8e5 25%,
-    #f0f0ed 50%,
-    #e8e8e5 75%
+    #EFE7DF 25%,
+    #F6F0EA 50%,
+    #EFE7DF 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;

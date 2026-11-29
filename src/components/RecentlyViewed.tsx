@@ -15,7 +15,7 @@ export default function RecentlyViewed({ currentSku }: { currentSku: string }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="border-t border-brand-light py-14 px-4 bg-[#FAFAF8]">
+    <div className="border-t border-brand-light py-14 px-4 bg-[#FBF6F2]">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
           <span className="accent-line mb-3" />

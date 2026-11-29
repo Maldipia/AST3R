@@ -107,7 +107,7 @@ export default function CartDrawer() {
                     <p className="text-brand-gray text-xs mt-1">Browse our collection and add items</p>
                   </div>
                   <button onClick={() => setOpen(false)}
-                    className="mt-1 bg-brand-black text-white px-6 py-2.5 text-xs tracking-[0.2em] uppercase font-medium hover:bg-brand-orange transition-colors">
+                    className="mt-1 bg-brand-green text-white px-6 py-2.5 text-xs tracking-[0.2em] uppercase font-medium hover:bg-brand-orange-light transition-colors">
                     Browse Collection
                   </button>
                 </div>
@@ -139,7 +139,7 @@ export default function CartDrawer() {
                               <p className="text-[10px] text-brand-gray font-mono mt-0.5">{item.sku}</p>
                               {/* Size badge */}
                               {item.size && (
-                                <span className="inline-block mt-1.5 bg-brand-black text-white text-[10px] font-medium px-2 py-0.5 tracking-wide">
+                                <span className="inline-block mt-1.5 bg-brand-green text-white text-[10px] font-medium px-2 py-0.5 tracking-wide">
                                   {item.size}
                                 </span>
                               )}
@@ -188,7 +188,7 @@ export default function CartDrawer() {
 
             {/* ── Footer ── */}
             {cart.length > 0 && (
-              <div className="border-t border-[#ECEAE6] px-5 pt-4 pb-6 bg-[#FAFAF8] space-y-3">
+              <div className="border-t border-[#ECEAE6] px-5 pt-4 pb-6 bg-[#FBF6F2] space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-[11px] text-brand-gray tracking-[0.2em] uppercase">Subtotal</span>
                   <span className="font-serif text-[18px] text-brand-black">{formatPrice(total)}</span>
@@ -197,7 +197,7 @@ export default function CartDrawer() {
                   Shipping & COD fees calculated at checkout
                 </p>
                 <button onClick={checkout}
-                  className="w-full bg-brand-black text-white py-3.5 text-xs tracking-[0.2em] uppercase font-medium hover:bg-brand-orange transition-colors flex items-center justify-center gap-2">
+                  className="w-full bg-brand-green text-white py-3.5 text-xs tracking-[0.2em] uppercase font-medium hover:bg-brand-orange-light transition-colors flex items-center justify-center gap-2">
                   Checkout
                   <span className="font-serif text-sm normal-case tracking-normal font-normal">{formatPrice(total)}</span>
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
