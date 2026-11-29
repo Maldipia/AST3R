@@ -29,7 +29,7 @@ function friendly(msg: string): { status: number; error: string; code: string } 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { orderCode, orderForm, cart, total, promoData, giftWrap, giftMsg, method, proofPath } = body || {};
+    const { orderCode, orderForm, cart, total, promoData, giftWrap, giftMsg, method, proofPath, analytics } = body || {};
     if (!orderForm || !Array.isArray(cart)) {
       return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
@@ -99,6 +99,15 @@ export async function POST(req: NextRequest) {
       };
       if (orderForm.email) sendOrderConfirmation(emailOrder).catch(e => console.error('Customer email failed:', e));
       sendAdminOrderAlert(emailOrder).catch(e => console.error('Admin email failed:', e));
+    }
+
+    // Analytics: purchases are recorded server-side only (amount taken from the saved order).
+    if (!result?.idempotent) {
+      supabase.rpc('track_purchase', {
+        p_order_code: result.order_code,
+        p_visitor_id: typeof analytics?.visitorId === 'string' ? analytics.visitorId : null,
+        p_session_id: typeof analytics?.sessionId === 'string' ? analytics.sessionId : null,
+      }).then(() => {}, () => {});
     }
 
     return NextResponse.json({ ok: true, order_code: result.order_code, total: result.total });

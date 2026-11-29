@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { track } from '@/lib/analytics';
 import Image from 'next/image';
 import Link  from 'next/link';
 import { formatPrice } from '@/lib/utils';
@@ -43,6 +44,14 @@ export default function HomeFilter({
   const [sale,   setSale]   = useState(false);
   const [search, setSearch] = useState('');
   const [wishlist, setWishlist] = useState<string[]>([]);
+
+  // analytics: record a search once the shopper pauses typing
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) return;
+    const t = setTimeout(() => track('search', { d: { q: q.slice(0, 60) } }), 1200);
+    return () => clearTimeout(t);
+  }, [search]);
 
   useEffect(() => {
     setWishlist(getWishlist());
@@ -90,7 +99,11 @@ export default function HomeFilter({
     });
   }, [products, dept, cat, age, sale, search, sizeMap]);
 
-  const pickDept = (d: Dept) => { setDept(d); setCat('All'); setAge(null); };
+  const pickDept = (d: Dept) => {
+    setDept(d); setCat('All'); setAge(null);
+    if (d !== 'all') track('category_view', { d: { category: d === 'women' ? 'Women' : 'Kids' } });
+  };
+  const pickCat = (c: string) => { setCat(c); if (c !== 'All') track('category_view', { d: { category: c } }); };
   const clear = () => { setDept('all'); setCat('All'); setAge(null); setSale(false); setSearch(''); };
   const filtering = dept !== 'all' || cat !== 'All' || age || sale || search;
 
@@ -126,7 +139,7 @@ export default function HomeFilter({
       {/* Sub-filters */}
       <div role="group" aria-label="Filters" className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap pb-1 mb-6 sm:mb-8">
         {dept === 'women' && womenCats.map(c => (
-          <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>
+          <button key={c} aria-pressed={cat === c} onClick={() => pickCat(c)} className={chip(cat === c)}>{c}</button>
         ))}
         {dept === 'kids' && (
           <>

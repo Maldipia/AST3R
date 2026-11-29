@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { track } from '@/lib/analytics';
 import { useRouter }           from 'next/navigation';
 import Image                   from 'next/image';
 import Link                    from 'next/link';
@@ -55,6 +56,7 @@ export default function CheckoutPage() {
     if (!raw) { toast.error('No items in cart.'); router.push('/'); return; }
     const cartData = JSON.parse(raw);
     setCart(cartData);
+    track('begin_checkout', { d: { items: Array.isArray(cartData) ? cartData.length : 0 } });
 
     // Restore form if returning from payment page
     const savedForm = sessionStorage.getItem('ast3r_order_form');
@@ -118,7 +120,7 @@ export default function CheckoutPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) { track('checkout_error', { d: { stage: 'details' } }); return; }
     setLoading(true);
 
     const fullAddress = [
@@ -138,6 +140,7 @@ export default function CheckoutPage() {
       total,
       region_label:    selectedRegion?.label,
     }));
+    track('order_form_submit');
     toast.success('Details saved!');
     setTimeout(() => { setLoading(false); router.push('/payment'); }, 300);
   };

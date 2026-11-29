@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { track, getIds } from '@/lib/analytics';
 import { useRouter }    from 'next/navigation';
 import Image            from 'next/image';
 import Link             from 'next/link';
@@ -100,7 +101,7 @@ export default function PaymentPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        orderCode, orderForm, cart,
+        orderCode, orderForm, cart, analytics: getIds(),
         total, subtotal,
         shippingFee: orderForm.shipping_fee ?? 0,
         discount: promoData ? (
@@ -113,6 +114,7 @@ export default function PaymentPage() {
     });
     const orderResult = await res.json();
     if (!orderResult.ok) {
+      track('checkout_error', { d: { stage: 'payment', reason: String(orderResult.error || '').slice(0, 80) } });
       toast.error(orderResult.error || 'Failed to create order');
       setPaymongoLoading(false);
       return;
@@ -163,7 +165,7 @@ export default function PaymentPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          orderCode, orderForm, cart,
+          orderCode, orderForm, cart, analytics: getIds(),
           total, subtotal, shippingFee, discount,
           promoData, giftWrap, giftMsg,
           method: { type: 'gcash', label: 'QR Payment' }, proofPath,
@@ -182,6 +184,7 @@ export default function PaymentPage() {
       toast.success('Order placed!');
       router.push('/confirmation/' + orderCode);
     } catch (err: any) {
+      track('checkout_error', { d: { stage: 'payment', reason: String(err?.message || '').slice(0, 80) } });
       toast.dismiss(loadToast);
       toast.error(err.message || 'Failed to place order. Please try again.');
       setLoading(false);

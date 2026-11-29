@@ -2,6 +2,8 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo, useTransition } from 'react';
+import AdminVisitors from '@/components/AdminVisitors';
+import { markOwner } from '@/lib/analytics';
 import { useRouter } from 'next/navigation';
 import Image         from 'next/image';
 import toast         from 'react-hot-toast';
@@ -1066,6 +1068,7 @@ export default function AdminPage() {
   ] as const;
 
   useEffect(() => {
+    markOwner(); // never count the owner's own browsing
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) { router.push('/admin/login'); return; }
       const { data: admin } = await supabase.from('admin_profiles').select('role').eq('id', user.id).single();
@@ -1916,6 +1919,7 @@ export default function AdminPage() {
           {/* ══ ANALYTICS ═════════════════════════════════════════ */}
           {tab === 'analytics' && analytics && (
             <div className="space-y-6 max-w-5xl">
+              <AdminVisitors />
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {[
                   { label:'Revenue',   value:formatPrice(analytics.revenue) },

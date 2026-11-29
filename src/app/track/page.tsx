@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams }     from 'next/navigation';
 import Link                    from 'next/link';
 import { formatPrice, formatDate } from '@/lib/utils';
+import { track as trackEvent } from '@/lib/analytics';
 import Header from '@/components/Header';
 
 type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled';
@@ -40,6 +41,7 @@ function TrackPageInner() {
     const data = res && res.ok ? (await res.json()).order : null;
     setLoading(false);
     if (!data) { setError('Order not found. Check your order code and try again.'); return; }
+    trackEvent('track_order_view', { on: data.order_code });
     setOrder(data);
   };
 
