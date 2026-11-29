@@ -1,0 +1,11 @@
+INSERT INTO storage.buckets (id,name,public) VALUES ('payment-proofs','payment-proofs',true) ON CONFLICT (id) DO NOTHING;
+INSERT INTO storage.buckets (id,name,public) VALUES ('payment-qr','payment-qr',true) ON CONFLICT (id) DO NOTHING;
+INSERT INTO storage.buckets (id,name,public) VALUES ('product-images','product-images',true) ON CONFLICT (id) DO NOTHING;
+CREATE POLICY payment_proofs_admin_read ON storage.objects AS PERMISSIVE FOR SELECT TO authenticated USING (((bucket_id = 'payment-proofs'::text) AND public.is_admin()));
+CREATE POLICY payment_proofs_upload ON storage.objects AS PERMISSIVE FOR INSERT TO anon, authenticated WITH CHECK ((bucket_id = 'payment-proofs'::text));
+CREATE POLICY pp_all ON storage.objects AS PERMISSIVE FOR ALL TO public USING ((bucket_id = 'payment-proofs'::text)) WITH CHECK ((bucket_id = 'payment-proofs'::text));
+CREATE POLICY pq_all ON storage.objects AS PERMISSIVE FOR ALL TO public USING ((bucket_id = 'payment-qr'::text)) WITH CHECK ((bucket_id = 'payment-qr'::text));
+CREATE POLICY product_images_admin_delete ON storage.objects AS PERMISSIVE FOR DELETE TO authenticated USING ((bucket_id = 'product-images'::text));
+CREATE POLICY product_images_admin_update ON storage.objects AS PERMISSIVE FOR UPDATE TO anon, authenticated USING ((bucket_id = 'product-images'::text)) WITH CHECK ((bucket_id = 'product-images'::text));
+CREATE POLICY product_images_admin_upload ON storage.objects AS PERMISSIVE FOR INSERT TO anon, authenticated WITH CHECK ((bucket_id = 'product-images'::text));
+CREATE POLICY product_images_public_read ON storage.objects AS PERMISSIVE FOR SELECT TO anon, authenticated USING ((bucket_id = 'product-images'::text));;

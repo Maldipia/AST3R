@@ -26,6 +26,9 @@ export default function PaymentPage() {
   const [showPolicy,   setShowPolicy]   = useState(false);
   const [policyAgreed, setPolicyAgreed] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // One order code per checkout visit, so retries and double clicks reuse it (server is idempotent on it)
+  const orderCodeRef = useRef<string>('');
+  const getOrderCode = () => (orderCodeRef.current ||= generateOrderCode());
 
   useEffect(() => {
     const cartRaw = sessionStorage.getItem('ast3r_cart');
@@ -90,7 +93,7 @@ export default function PaymentPage() {
   const payWithPayMongo = async () => {
     if (!orderForm || !cart) return;
     setPaymongoLoading(true);
-    const orderCode = generateOrderCode();
+    const orderCode = getOrderCode();
 
     // Create order first with pending status
     const res = await fetch('/api/create-order', {
@@ -106,7 +109,6 @@ export default function PaymentPage() {
         ) : 0,
         promoData, giftWrap, giftMsg,
         method: { type: 'paymongo', label: 'Online Payment (PayMongo)' },
-        proofUrl: null,
       }),
     });
     const orderResult = await res.json();
@@ -120,11 +122,7 @@ export default function PaymentPage() {
     const pmRes = await fetch('/api/paymongo-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amount: total,
-        orderCode,
-        description: `AST3R Order ${orderCode} — ${orderForm.customer_name}`,
-      }),
+      body: JSON.stringify({ orderCode }),
     });
     const pmData = await pmRes.json();
     if (!pmData.ok || !pmData.checkoutUrl) {
@@ -146,20 +144,18 @@ export default function PaymentPage() {
     const loadToast = toast.loading('Placing your order...');
 
     try {
-      const orderCode = generateOrderCode();
+      const orderCode = getOrderCode();
 
-      // Upload payment proof first if provided
-      let proofUrl = null;
+      // Upload payment proof first (private bucket; stored as a path, viewed by admin via signed link)
+      let proofPath: string | null = null;
       if (proofFile) {
         const ext = proofFile.name.split('.').pop() || 'jpg';
         const fn  = 'proof-' + orderCode + '.' + ext;
         const { error: upErr } = await supabase.storage
-          .from('payment-proofs').upload(fn, proofFile, { upsert: true });
-        if (!upErr) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('payment-proofs').getPublicUrl(fn);
-          proofUrl = publicUrl;
-        }
+          .from('payment-proofs').upload(fn, proofFile, { upsert: false });
+        // "already exists" = this checkout's retry; the first upload is kept
+        if (!upErr || /exist|duplicate/i.test(upErr.message)) proofPath = fn;
+        else throw new Error('Could not upload your proof of payment. Please try again.');
       }
 
       // Create order via API route (uses service role — no RLS issues)
@@ -170,17 +166,13 @@ export default function PaymentPage() {
           orderCode, orderForm, cart,
           total, subtotal, shippingFee, discount,
           promoData, giftWrap, giftMsg,
-          method: { type: 'gcash', label: 'QR Payment' }, proofUrl,
+          method: { type: 'gcash', label: 'QR Payment' }, proofPath,
         }),
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || 'Failed to create order');
 
-            // 7. Send confirmation email (non-blocking)
-      fetch('/api/send-email', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'confirmation', order_code: orderCode }),
-      }).catch(() => {});
+      // Confirmation emails are sent by /api/create-order
 
       // 8. Clear session
       sessionStorage.removeItem('ast3r_cart');

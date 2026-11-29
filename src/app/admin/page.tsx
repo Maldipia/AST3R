@@ -35,6 +35,25 @@ type Order = {
   order_items: { sku: string; quantity: number; price: number }[];
 };
 
+// ── Admin API + private proof helpers ────────────────────────
+// Admin API routes check the logged-in admin's token server-side.
+async function adminFetch(url: string, init: RequestInit = {}) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const headers = new Headers(init.headers || {});
+  if (session?.access_token) headers.set('Authorization', 'Bearer ' + session.access_token);
+  return fetch(url, { ...init, headers });
+}
+
+// Payment proofs are private: open them through a short-lived signed link.
+// Accepts a stored path ("proof-AST-XXXX.jpg") or an older full public URL.
+async function openProof(stored: string) {
+  const win = window.open('', '_blank');
+  const path = stored.includes('/payment-proofs/') ? decodeURIComponent(stored.split('/payment-proofs/')[1].split('?')[0]) : stored;
+  const { data, error } = await supabase.storage.from('payment-proofs').createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) { win?.close(); toast.error('Could not open proof: ' + (error?.message || 'not found')); return; }
+  if (win) win.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+}
+
 const CATS  = ['Tops','Bottoms','Dresses','Blazers','Jackets','Outerwear','Sets','Shawls','Accessories','Kids'];
 const SIZES = ['XS','S','M','L','XL','XXL','3XL','4XL','5XL','Free Size'];
 const KIDS_SIZES = ['1yr','2yr','3yr','4yr','5yr','6yr','7yr','8yr','9yr','10yr','11yr','12yr'];
@@ -221,7 +240,7 @@ function ImageCell({ p, onDone }: { p: Product; onDone: (id: string, url: string
       const { error } = await supabase.storage.from('product-images').upload(fn, file, { upsert: true });
       if (error) throw error;
       const { data: { publicUrl } } = supabase.storage.from('product-images').getPublicUrl(fn);
-      const updRes = await fetch('/api/admin/update-product', {
+      const updRes = await adminFetch('/api/admin/update-product', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: p.id, image_url: publicUrl }),
@@ -365,7 +384,7 @@ function EditModal({ p, onClose, onSaved }: { p: Product; onClose: () => void; o
       if (error) throw error;
       const { data: { publicUrl } } = supabase.storage.from('product-images').getPublicUrl(fn);
       setImgPrev(publicUrl);
-      const updRes2 = await fetch('/api/admin/update-product', {
+      const updRes2 = await adminFetch('/api/admin/update-product', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: p.id, image_url: publicUrl }),
@@ -1153,7 +1172,7 @@ export default function AdminPage() {
     let count = 0;
     for (const p of targets) {
       const salePrice = Math.round(p.price * (1 - pct / 100));
-      const { error } = await fetch('/api/admin/update-product', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sku: p.sku, compare_price: salePrice }) });
+      const { error } = await adminFetch('/api/admin/update-product', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sku: p.sku, compare_price: salePrice }) });
       if (!error) count++;
     }
     toast.success(`Applied ${pct}% off to ${count} products`);
@@ -1168,7 +1187,7 @@ export default function AdminPage() {
     setBulkBusy(true);
     const targets = products.filter(p => bulkCat === 'All' || p.category === bulkCat);
     for (const p of targets) {
-      await fetch('/api/admin/update-product', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sku: p.sku, compare_price: null }) });
+      await adminFetch('/api/admin/update-product', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sku: p.sku, compare_price: null }) });
     }
     toast.success(`Cleared sale prices for ${targets.length} products`);
     setBulkBusy(false);
@@ -1259,7 +1278,7 @@ export default function AdminPage() {
     await supabase.from('orders').update({ status }).eq('id', id);
     if (['paid','shipped','cancelled'].includes(status)) {
       const ord = orders.find(o => o.id===id);
-      if (ord?.email) fetch('/api/send-email', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ type:'status_update', order_code:ord.order_code, status }) }).catch(()=>{});
+      if (ord?.email) adminFetch('/api/send-email', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ type:'status_update', order_code:ord.order_code, status }) }).catch(()=>{});
     }
     toast.success('Order: ' + status, {duration:1500}); loadOrders();
   };
@@ -1866,11 +1885,11 @@ export default function AdminPage() {
                         ))}
                       </div>
                       {pay?.payment_proof_url && (
-                        <a href={pay.payment_proof_url} target="_blank" rel="noopener noreferrer"
+                        <button type="button" onClick={()=>openProof(pay.payment_proof_url!)}
                           className="inline-flex items-center gap-1 text-xs bg-brand-orange text-white px-2.5 py-1 font-medium hover:bg-orange-600 transition-colors rounded-sm">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                           View Proof
-                        </a>
+                        </button>
                       )}
                       <div className="flex gap-2 flex-wrap">
                         <select defaultValue={order.status} onChange={e=>updateOrder(order.id,e.target.value)}
