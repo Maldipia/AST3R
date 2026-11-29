@@ -3,6 +3,10 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo, useTransition } from 'react';
 import AdminVisitors from '@/components/AdminVisitors';
+import AdminSidebar, { type NavTarget, type AdminTab } from '@/components/admin/AdminSidebar';
+import AdminToday from '@/components/admin/AdminToday';
+import AdminOrders from '@/components/admin/AdminOrders';
+import { type AdminOrder, type OrderView, orderQueue, stockOf, LOW_STOCK } from '@/components/admin/adminData';
 import { markOwner } from '@/lib/analytics';
 import { useRouter } from 'next/navigation';
 import Image         from 'next/image';
@@ -11,7 +15,7 @@ import { supabase }  from '@/lib/supabase';
 import { formatPrice, formatDate } from '@/lib/utils';
 
 // ── Types ──────────────────────────────────────────────────────
-type Tab = 'dashboard' | 'products' | 'orders' | 'analytics' | 'promos' | 'reviews' | 'qr' | 'settings';
+type Tab = AdminTab;
 
 type PaymentMethod = {
   id: string; type: string; label: string;
@@ -28,14 +32,7 @@ type Product = {
   size_inventory?: { size: string; quantity: number }[];
 };
 
-type Order = {
-  id: string; order_code: string; customer_name: string;
-  contact_number: string; address_full: string; email: string;
-  total_amount: number; subtotal: number; shipping_fee: number;
-  region: string; courier: string; status: string; created_at: string;
-  payments: { payment_method: string; status: string; payment_proof_url?: string }[];
-  order_items: { sku: string; quantity: number; price: number }[];
-};
+type Order = AdminOrder;
 
 // ── Admin API + private proof helpers ────────────────────────
 // Admin API routes check the logged-in admin's token server-side.
@@ -84,7 +81,7 @@ const PAYMENT_METHOD_STYLES: Record<string, string> = {
   maya:   'bg-green-600 text-white font-bold',
   bdo:    'bg-red-700 text-white font-bold',
   bpi:    'bg-red-600 text-white font-bold',
-  cod:    'bg-orange-500 text-white font-bold',
+  cod:    'bg-brand-green text-white font-bold',
   cop:    'bg-orange-600 text-white font-bold',
   later:  'bg-purple-600 text-white font-bold',
   gcash_qr: 'bg-blue-600 text-white font-bold',
@@ -196,7 +193,7 @@ function FlashSaleAdmin() {
   return (
     <div className="space-y-3">
       <label className="flex items-center gap-2 cursor-pointer">
-        <input type="checkbox" checked={cfg.active} onChange={e => setCfg((c:any)=>({...c,active:e.target.checked}))} className="w-4 h-4 accent-orange-500"/>
+        <input type="checkbox" checked={cfg.active} onChange={e => setCfg((c:any)=>({...c,active:e.target.checked}))} className="w-4 h-4 accent-[#0B2812]"/>
         <span className="text-sm font-medium text-gray-700">Banner Active</span>
         {cfg.active && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Live on homepage</span>}
       </label>
@@ -263,7 +260,7 @@ function ImageCell({ p, onDone }: { p: Product; onDone: (id: string, url: string
           ? <Image src={p.image_url} alt="" fill className="object-cover" sizes="44px" />
           : <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">+</div>
         }
-        <div className="absolute inset-0 bg-orange-500/80 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center rounded-sm">
+        <div className="absolute inset-0 bg-brand-green/80 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center rounded-sm">
           <span className="text-white text-xs font-bold">{busy ? '...' : 'upload'}</span>
         </div>
       </div>
@@ -311,12 +308,12 @@ function SizeCell({ p, onSaved }: { p: Product; onSaved: () => void }) {
         {Object.keys(local).length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {Object.entries(local).map(([s, q]) => (
-              <span key={s} className={`text-[10px] px-1.5 py-0.5 border rounded-sm font-medium ${q <= 0 ? 'border-red-200 text-red-500 bg-red-50' : q <= 3 ? 'border-orange-200 text-orange-600' : 'border-gray-200 text-gray-600'}`}>{s}:{q}</span>
+              <span key={s} className={`text-[10px] px-1.5 py-0.5 border rounded-sm font-medium ${q <= 0 ? 'border-red-200 text-red-500 bg-red-50' : q <= 3 ? 'border-brand-green text-brand-green' : 'border-gray-200 text-gray-600'}`}>{s}:{q}</span>
             ))}
-            <span className="text-[10px] text-gray-400 group-hover/sz:text-orange-500">{open ? '▲' : '▼'}</span>
+            <span className="text-[10px] text-gray-400 group-hover/sz:text-brand-green">{open ? '▲' : '▼'}</span>
           </div>
         ) : (
-          <span className="text-xs text-orange-500 underline underline-offset-2">+ sizes</span>
+          <span className="text-xs text-brand-green underline underline-offset-2">+ sizes</span>
         )}
       </button>
       {open && (
@@ -328,14 +325,14 @@ function SizeCell({ p, onSaved }: { p: Product; onSaved: () => void }) {
               <input type="number" min="0" defaultValue={qty}
                 onBlur={e => { const v = parseInt(e.target.value); if (!isNaN(v) && v !== qty) save(size, v); }}
                 onKeyDown={e => { if (e.key === 'Enter') { const v = parseInt((e.target as HTMLInputElement).value); if (!isNaN(v)) save(size, v); (e.target as HTMLInputElement).blur(); }}}
-                className="w-16 border border-gray-200 rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-orange-400" />
+                className="w-16 border border-gray-200 rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-brand-green" />
               <button onClick={() => remove(size)} className="text-xs text-red-400 hover:text-red-600 ml-auto">x</button>
             </div>
           ))}
           <div className="flex flex-wrap gap-1 pt-2 border-t border-gray-100">
             {sizeList.filter(s => local[s] === undefined).map(s => (
               <button key={s} onClick={() => save(s, 0)}
-                className="text-[10px] px-1.5 py-0.5 border border-dashed border-gray-300 hover:border-orange-400 hover:text-orange-500 rounded-sm transition-colors">+{s}</button>
+                className="text-[10px] px-1.5 py-0.5 border border-dashed border-gray-300 hover:border-brand-green hover:text-brand-green rounded-sm transition-colors">+{s}</button>
             ))}
           </div>
           {Object.keys(local).length > 0 && (
@@ -450,7 +447,7 @@ function EditModal({ p, onClose, onSaved }: { p: Product; onClose: () => void; o
             </div>
             <div className="flex-1">
               <button onClick={() => imgRef.current?.click()} disabled={imgUp}
-                className="w-full border-2 border-dashed border-orange-300 text-orange-500 py-2.5 text-sm font-medium hover:bg-orange-50 transition-colors rounded-sm disabled:opacity-50">
+                className="w-full border-2 border-dashed border-brand-green text-brand-green py-2.5 text-sm font-medium hover:bg-[#FFFBF2] transition-colors rounded-sm disabled:opacity-50">
                 {imgUp ? 'Uploading...' : imgPrev ? 'Change Photo' : 'Upload Photo'}
               </button>
               <input ref={imgRef} type="file" accept="image/*" className="hidden"
@@ -538,7 +535,7 @@ function EditModal({ p, onClose, onSaved }: { p: Product; onClose: () => void; o
             <div className="flex flex-wrap gap-1.5 mb-3">
               {sizeListModal.map(sz => (
                 <button key={sz} onClick={() => setSizes(prev => { const n = {...prev}; if (n[sz] !== undefined) delete n[sz]; else n[sz] = 0; return n; })}
-                  className={`text-xs px-3 py-1.5 rounded-sm border transition-all font-medium ${sizes[sz] !== undefined ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 text-gray-500 hover:border-gray-400'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-sm border transition-all font-medium ${sizes[sz] !== undefined ? 'border-brand-green bg-brand-green text-brand-ivory' : 'border-gray-200 text-gray-500 hover:border-gray-400'}`}>
                   {sz}
                 </button>
               ))}
@@ -550,7 +547,7 @@ function EditModal({ p, onClose, onSaved }: { p: Product; onClose: () => void; o
                     <span className="text-sm font-medium w-16">{sz}</span>
                     <input type="number" min="0" value={qty}
                       onChange={e => setSizes(prev => ({ ...prev, [sz]: parseInt(e.target.value) || 0 }))}
-                      className="w-24 border border-gray-200 rounded-sm px-3 py-1.5 text-sm focus:outline-none focus:border-orange-400" />
+                      className="w-24 border border-gray-200 rounded-sm px-3 py-1.5 text-sm focus:outline-none focus:border-brand-green" />
                     <span className="text-xs text-gray-400">units</span>
                     <button onClick={() => setSizes(prev => { const n = {...prev}; delete n[sz]; return n; })}
                       className="ml-auto text-xs text-red-400 hover:text-red-600">Remove</button>
@@ -655,7 +652,7 @@ function CSVModal({ onClose, onDone }: { onClose: () => void; onDone: () => void
             </div>
             <button onClick={dlTemplate} className="text-xs border border-gray-300 px-3 py-2 rounded-sm hover:border-gray-500 transition-colors whitespace-nowrap">Download Template</button>
           </div>
-          <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center cursor-pointer hover:border-orange-400 transition-colors"
+          <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center cursor-pointer hover:border-brand-green transition-colors"
             onClick={() => ref.current?.click()}
             onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if(f){setFname(f.name);const r=new FileReader();r.onload=ev=>parse(ev.target?.result as string);r.readAsText(f);}}}
             onDragOver={e => e.preventDefault()}>
@@ -741,14 +738,14 @@ function QuickAdd({ onAdded }: { onAdded: () => void }) {
         <div className="flex flex-wrap gap-1">
           {(form.category === 'Kids' ? KIDS_SIZES : SIZES).map(s=>(
             <button key={s} onClick={()=>toggle(s)}
-              className={`text-xs px-2 py-1 rounded-sm border transition-all ${form.sizes.includes(s)?'border-gray-900 bg-gray-900 text-white':'border-gray-200 hover:border-gray-400'}`}>{s}</button>
+              className={`text-xs px-2 py-1 rounded-sm border transition-all ${form.sizes.includes(s)?'border-brand-green bg-brand-green text-brand-ivory':'border-gray-200 hover:border-gray-400'}`}>{s}</button>
           ))}
         </div>
         <input placeholder="Stock" type="number" value={form.stock} onChange={e=>setForm({...form,stock:e.target.value})}
           className="border border-gray-200 rounded-sm px-3 py-2 text-sm w-20 ml-auto focus:outline-none focus:border-gray-900" />
       </div>
       <button onClick={submit} disabled={saving}
-        className="bg-orange-500 text-white text-xs font-semibold tracking-wider uppercase px-6 py-2.5 rounded-sm hover:bg-orange-600 transition-colors disabled:opacity-50">
+        className="bg-brand-green text-white text-xs font-semibold tracking-wider uppercase px-6 py-2.5 rounded-sm hover:bg-brand-orange-light transition-colors disabled:opacity-50">
         {saving ? 'Adding...' : '+ Add Product'}
       </button>
     </div>
@@ -852,13 +849,13 @@ function PaymentManager({
         <div className="w-60 border-r border-gray-100 flex-shrink-0">
           {methods.map(m => (
             <button key={m.id} onClick={() => setSelected(m)}
-              className={`w-full flex items-start gap-3 px-4 py-4 border-b border-gray-50 text-left transition-all hover:bg-gray-50 ${selected?.id === m.id ? 'bg-orange-50 border-l-2 border-l-orange-500' : ''}`}>
+              className={`w-full flex items-start gap-3 px-4 py-4 border-b border-gray-50 text-left transition-all hover:bg-gray-50 ${selected?.id === m.id ? 'bg-[#FFFBF2] border-l-2 border-l-orange-500' : ''}`}>
               <span className="text-xl flex-shrink-0 mt-0.5">{PM_ICONS[m.type] || '💳'}</span>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-semibold ${selected?.id === m.id ? 'text-orange-600' : 'text-gray-900'}`}>{m.label}</p>
+                <p className={`text-sm font-semibold ${selected?.id === m.id ? 'text-brand-green' : 'text-gray-900'}`}>{m.label}</p>
                 {m.account_number && <p className="text-xs text-gray-400 truncate mt-0.5">{m.account_number}</p>}
                 {m.qr_url && <p className="text-xs text-green-500 mt-0.5 font-medium">QR uploaded</p>}
-                {!m.qr_url && !NO_QR_TYPES.includes(m.type) && <p className="text-xs text-orange-400 mt-0.5">No QR yet</p>}
+                {!m.qr_url && !NO_QR_TYPES.includes(m.type) && <p className="text-xs text-brand-green mt-0.5">No QR yet</p>}
               </div>
               <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${m.active ? 'bg-green-400' : 'bg-gray-300'}`} />
             </button>
@@ -911,7 +908,7 @@ function PaymentManager({
                           <img src={selected.qr_url!} alt="QR" className="mx-auto w-44 h-44 object-contain rounded-lg" />
                           {uploading === selected.id && (
                             <div className="absolute inset-0 bg-white/80 flex items-center justify-center rounded-xl">
-                              <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+                              <div className="w-8 h-8 border-2 border-brand-green border-t-transparent rounded-full animate-spin" />
                             </div>
                           )}
                         </div>
@@ -999,7 +996,7 @@ function PaymentManager({
                   <div>
                     <p className="font-semibold text-gray-900">{localForm.label || selected.label}</p>
                     {localForm.account_name && <p className="text-sm text-gray-500">{localForm.account_name}</p>}
-                    {localForm.account_number && <p className="text-sm font-bold text-orange-500">{localForm.account_number}</p>}
+                    {localForm.account_number && <p className="text-sm font-bold text-brand-green">{localForm.account_number}</p>}
                     {localForm.instructions && <p className="text-xs text-gray-400 mt-0.5">{localForm.instructions}</p>}
                   </div>
                 </div>
@@ -1055,17 +1052,11 @@ export default function AdminPage() {
   const [sideOpen, setSideOpen] = useState(false);
   const [payMethods, setPayMethods] = useState<PaymentMethod[]>([]);
   const [pmUploading, setPmUploading] = useState<string | null>(null);
+  const [sub, setSub] = useState<string | undefined>(undefined);
+  const [orderView, setOrderView] = useState<OrderView>('verify');
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [stockFilter, setStockFilter] = useState<'any' | 'low' | 'soldout'>('any');
 
-  const NAV = [
-    { id:'dashboard', label:'Dashboard',  icon:'🏠' },
-    { id:'products',  label:'Products',   icon:'👗' },
-    { id:'orders',    label:'Orders',     icon:'📦' },
-    { id:'analytics', label:'Analytics',  icon:'📊' },
-    { id:'promos',    label:'Promos',     icon:'🏷️' },
-    { id:'reviews',   label:'Reviews',    icon:'⭐' },
-    { id:'qr',        label:'QR Codes',   icon:'📲' },
-    { id:'settings',  label:'Settings',   icon:'⚙️' },
-  ] as const;
 
   useEffect(() => {
     markOwner(); // never count the owner's own browsing
@@ -1115,7 +1106,7 @@ export default function AdminPage() {
   };
 
   const loadOrders = async () => {
-    const { data } = await supabase.from('orders').select('*, payments(payment_method,status,payment_proof_url), order_items(sku,quantity,price)').order('created_at', { ascending: false }).limit(200);
+    const { data } = await supabase.from('orders').select('*, payments(payment_method,status,payment_proof_url), order_items(sku,quantity,price,size)').order('created_at', { ascending: false }).limit(200);
     if (data) {
       setOrders(data as Order[]);
       setStats(s => ({ ...s, orders:data.length, revenue:data.reduce((sum,o)=>sum+Number(o.total_amount),0), pending:data.filter(o=>o.status==='pending').length }));
@@ -1229,12 +1220,14 @@ export default function AdminPage() {
     return products.filter(p => {
       const matchSearch = !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
       const matchCat    = activeCategory === 'All' || p.category === activeCategory;
-      return matchSearch && matchCat;
+      const st = stockOf(p as any);
+      const matchStock  = stockFilter === 'any' || (stockFilter === 'soldout' ? st <= 0 : st > 0 && st <= LOW_STOCK);
+      return matchSearch && matchCat && matchStock;
     });
-  }, [products, search, activeCategory]);
+  }, [products, search, activeCategory, stockFilter]);
   const totalPages = Math.ceil(filtered.length / PAGE);
   const paginated  = filtered.slice(page * PAGE, (page+1) * PAGE);
-  useEffect(() => setPage(0), [search, activeCategory]);
+  useEffect(() => setPage(0), [search, activeCategory, stockFilter]);
 
   // Mutations
   const savePrice = async (p: Product) => {
@@ -1286,15 +1279,73 @@ export default function AdminPage() {
     toast.success('Order: ' + status, {duration:1500}); loadOrders();
   };
 
-  const verifyPayment = async (orderId: string) => {
-    await supabase.from('payments').update({ status:'verified' }).eq('order_id', orderId);
-    await supabase.from('orders').update({ status:'paid' }).eq('id', orderId);
-    toast.success('Payment verified!'); loadOrders();
+  const verifyPayment = async (o: Order) => {
+    const { error: e1 } = await supabase.from('payments').update({ status:'verified' }).eq('order_id', o.id);
+    const { error: e2 } = await supabase.from('orders').update({ status:'paid' }).eq('id', o.id);
+    if (e1 || e2) { toast.error('Could not verify: ' + (e1 || e2)!.message); return; }
+    if (o.email) adminFetch('/api/send-email', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ type:'status_update', order_code:o.order_code, status:'paid' }) }).catch(()=>{});
+    toast.success(o.order_code + ' verified — moved to To ship'); await loadOrders();
   };
 
-  const rejectPayment = async (orderId: string) => {
-    await supabase.from('payments').update({ status:'rejected' }).eq('order_id', orderId);
-    toast.success('Payment rejected'); loadOrders();
+  const rejectPayment = async (o: Order) => {
+    const { error } = await supabase.from('payments').update({ status:'rejected' }).eq('order_id', o.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success('Payment rejected for ' + o.order_code); await loadOrders();
+  };
+
+  const saveTracking = async (o: Order, number: string, courier: string) => {
+    const { error } = await supabase.from('orders').update({ tracking_number: number, tracking_courier: courier, status: 'shipped' }).eq('id', o.id);
+    if (error) { toast.error(error.message); return; }
+    if (o.email) adminFetch('/api/send-email', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ type:'status_update', order_code:o.order_code, status:'shipped', tracking_number:number }) }).catch(()=>{});
+    toast.success(o.order_code + ' marked shipped'); await loadOrders();
+  };
+
+  const bulkSetStatus = async (ids: string[], status: string) => {
+    for (const id of ids) await supabase.from('orders').update({ status }).eq('id', id);
+    toast.success(`Updated ${ids.length} order${ids.length === 1 ? '' : 's'} to ${status}`);
+    await loadOrders();
+  };
+
+  const proofSignedUrl = useCallback(async (stored: string) => {
+    const path = stored.includes('/payment-proofs/') ? decodeURIComponent(stored.split('/payment-proofs/')[1].split('?')[0]) : stored;
+    const { data } = await supabase.storage.from('payment-proofs').createSignedUrl(path, 300);
+    return data?.signedUrl || null;
+  }, []);
+
+  // ── Navigation ─────────────────────────────────────────────
+  const counts = useMemo(() => {
+    const live = products.filter(p => p.status === 'active');
+    return {
+      toVerify: orders.filter(o => orderQueue(o) === 'verify').length,
+      toShip:   orders.filter(o => orderQueue(o) === 'toship').length,
+      products: products.length,
+      lowStock: live.filter(p => { const s = stockOf(p as any); return s > 0 && s <= LOW_STOCK; }).length,
+      soldOut:  live.filter(p => stockOf(p as any) <= 0).length,
+      promos:   promos.filter((x: any) => x.active).length,
+      reviewsPending: reviews.filter((r: any) => !r.verified).length,
+    };
+  }, [orders, products, promos, reviews]);
+
+  const scrollToId = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+
+  const navigate = (t: NavTarget) => {
+    setTab(t.tab); setSub(t.sub); setSideOpen(false);
+    if (t.tab === 'orders') { setOrderView((t.sub as OrderView) || 'all'); }
+    if (t.tab === 'products') {
+      if (t.sub === 'all')      { setStockFilter('any'); setSearch(''); setActiveCategory('All'); }
+      if (t.sub === 'low')      { setStockFilter('low'); setActiveCategory('All'); }
+      if (t.sub === 'soldout')  { setStockFilter('soldout'); setActiveCategory('All'); }
+      if (t.sub === 'add')      scrollToId('quick-add');
+      if (t.sub === 'import')   setShowCSV(true);
+      if (t.sub === 'bulksale') setBulkSale(true);
+    }
+    if (t.tab === 'settings' && t.sub) scrollToId('settings-' + t.sub);
+    if (t.tab !== 'settings' && !(t.tab === 'products' && t.sub === 'add')) window.scrollTo({ top: 0 });
+  };
+
+  const TITLES: Record<Tab, string> = {
+    dashboard: 'Today', orders: 'Orders', products: 'Products', analytics: 'Sales & visitors',
+    promos: 'Promo codes', reviews: 'Reviews', qr: 'QR codes', settings: 'Store settings',
   };
 
   const searchQR = async () => {
@@ -1324,241 +1375,73 @@ export default function AdminPage() {
 
   const signOut = async () => { await supabase.auth.signOut(); router.push('/admin/login'); };
 
-  const navClick = (id: Tab) => { setTab(id); setSideOpen(false); };
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+    <div className="min-h-screen bg-[#F6F2ED] flex items-center justify-center">
       <div className="text-center">
-        <p className="text-white font-light text-3xl tracking-[0.3em]">AST3R</p>
-        <p className="text-gray-500 text-xs mt-3 animate-pulse">Loading admin...</p>
+        <Image src="/brand/ast3r-symbol.png" alt="AST3R" width={56} height={52} className="mx-auto h-12 w-auto animate-pulse" />
+        <p className="text-[#5C5C5C] text-sm mt-3">Loading admin…</p>
       </div>
     </div>
   );
 
+  const current: NavTarget = { tab, sub };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-[#F6F2ED] text-brand-black flex font-sans">
       {/* Modals */}
       {editing   && <EditModal p={editing} onClose={() => setEditing(null)} onSaved={loadProducts} />}
       {showCSV   && <CSVModal onClose={() => setShowCSV(false)} onDone={loadProducts} />}
 
       {/* ── SIDEBAR (desktop) ──────────────────────────────────── */}
-      <aside className="hidden lg:flex w-60 bg-gray-950 flex-col flex-shrink-0 fixed top-0 left-0 h-screen z-40">
-        {/* Logo */}
-        <div className="px-6 py-7 border-b border-white/10">
-          <p className="text-white text-xl font-light tracking-[0.3em]">AST3R</p>
-          <p className="text-gray-500 text-xs mt-0.5 tracking-wider">Admin Panel</p>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-          {NAV.map(n => (
-            <button key={n.id} onClick={() => navClick(n.id as Tab)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm text-left rounded-lg transition-all ${
-                tab === n.id
-                  ? 'bg-white/10 text-white font-medium'
-                  : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'
-              }`}>
-              <span className="text-base">{n.icon}</span>
-              <span>{n.label}</span>
-              {n.id === 'orders' && stats.pending > 0 && (
-                <span className="ml-auto bg-orange-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0">{stats.pending}</span>
-              )}
-              {n.id === 'reviews' && reviews.filter(r=>!r.verified).length > 0 && (
-                <span className="ml-auto bg-blue-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0">{reviews.filter(r=>!r.verified).length}</span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        {/* User */}
-        <div className="px-5 py-5 border-t border-white/10">
-          <p className="text-gray-400 text-xs truncate mb-2">{user?.email}</p>
-          <button onClick={signOut} className="text-xs text-gray-500 hover:text-white transition-colors flex items-center gap-2">
-            <span>Sign Out</span>
-          </button>
-        </div>
+      <aside className="hidden lg:block w-[248px] flex-shrink-0 fixed top-0 left-0 h-screen z-40 border-r border-[#E6DED4]">
+        <AdminSidebar current={current} counts={counts} email={user?.email} onNavigate={navigate} onSignOut={signOut} />
       </aside>
 
-      {/* ── MOBILE OVERLAY ────────────────────────────────────── */}
+      {/* ── SIDEBAR (mobile) ───────────────────────────────────── */}
       {sideOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setSideOpen(false)} />
-          <aside className="absolute left-0 top-0 h-full w-64 bg-gray-950 flex flex-col">
-            <div className="px-6 py-7 border-b border-white/10 flex items-center justify-between">
-              <div>
-                <p className="text-white text-xl font-light tracking-[0.3em]">AST3R</p>
-                <p className="text-gray-500 text-xs mt-0.5">Admin Panel</p>
-              </div>
-              <button onClick={() => setSideOpen(false)} className="text-gray-400 hover:text-white">x</button>
-            </div>
-            <nav className="flex-1 py-4 px-3 space-y-0.5">
-              {NAV.map(n => (
-                <button key={n.id} onClick={() => navClick(n.id as Tab)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm text-left rounded-lg transition-all ${tab===n.id?'bg-white/10 text-white font-medium':'text-gray-400 hover:bg-white/5 hover:text-gray-200'}`}>
-                  <span className="text-base">{n.icon}</span><span>{n.label}</span>
-                  {n.id==='orders'&&stats.pending>0&&<span className="ml-auto bg-orange-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">{stats.pending}</span>}
-                </button>
-              ))}
-            </nav>
-            <div className="px-5 py-5 border-t border-white/10">
-              <button onClick={signOut} className="text-xs text-gray-400 hover:text-white">Sign Out</button>
-            </div>
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSideOpen(false)} />
+          <aside className="absolute left-0 top-0 h-full w-[280px] max-w-[85vw] shadow-xl">
+            <AdminSidebar current={current} counts={counts} email={user?.email} onNavigate={navigate} onSignOut={signOut} />
           </aside>
         </div>
       )}
 
       {/* ── MAIN ──────────────────────────────────────────────── */}
-      <div className="flex-1 lg:ml-60 flex flex-col min-h-screen">
+      <div className="flex-1 lg:ml-[248px] flex flex-col min-h-screen min-w-0">
 
         {/* Top bar */}
-        <header className="bg-white border-b border-gray-200 px-4 lg:px-6 py-4 flex items-center gap-4 sticky top-0 z-30">
-          <button className="lg:hidden text-gray-500 hover:text-gray-900 p-1" onClick={() => setSideOpen(true)}>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+        <header className="bg-[#FBF8F4] border-b border-[#E6DED4] px-3 lg:px-7 h-16 flex items-center gap-3 sticky top-0 z-30">
+          <button className="lg:hidden w-11 h-11 flex items-center justify-center text-brand-black" onClick={() => setSideOpen(true)} aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
-          <div className="flex-1">
-            <h1 className="font-semibold text-gray-900 capitalize">{tab}</h1>
-            <p className="text-xs text-gray-400 hidden sm:block">ast3r.store admin</p>
-          </div>
+          <h1 className="text-lg lg:text-xl font-bold flex-1 truncate">{TITLES[tab]}</h1>
           <a href="/" target="_blank" rel="noopener noreferrer"
-            className="text-xs text-gray-500 border border-gray-200 px-3 py-1.5 rounded-sm hover:border-gray-400 transition-colors hidden sm:block">
-            View Store
+            className="hidden sm:inline-flex h-10 items-center px-4 rounded-lg border border-[#D9D0C5] bg-white text-sm font-semibold hover:border-brand-green">
+            View store
           </a>
+          <button onClick={() => navigate({ tab: 'products', sub: 'add' })}
+            className="h-10 px-4 rounded-lg bg-brand-green text-brand-ivory text-sm font-semibold hover:bg-brand-orange-light whitespace-nowrap">
+            + Add product
+          </button>
         </header>
 
         {/* Content */}
-        <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
+        <main className="flex-1 p-4 lg:p-7">
 
           {/* ══ DASHBOARD ════════════════════════════════════════ */}
           {tab === 'dashboard' && (
-            <div className="space-y-6 max-w-6xl">
-              {/* Greeting */}
-              <div>
-                <h2 className="text-2xl font-semibold text-gray-900">Good day! 👋</h2>
-                <p className="text-gray-500 text-sm mt-0.5">Here's your store at a glance</p>
-              </div>
-
-              {/* Stat cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { label:'Products', value:stats.products, sub: stats.lowStock > 0 ? stats.lowStock + ' low stock' : 'all stocked', icon:'👗', color:'bg-white', action:()=>setTab('products') },
-                  { label:'Orders',   value:stats.orders,   sub: stats.pending + ' pending', icon:'📦', color: stats.pending > 0 ? 'bg-orange-50 border-orange-200' : 'bg-white', action:()=>setTab('orders') },
-                  { label:'Revenue',  value:formatPrice(stats.revenue), sub:'total earned', icon:'💰', color:'bg-white', action:()=>setTab('analytics') },
-                  { label:'Pending',  value:stats.pending,  sub:'need attention', icon:'⏳', color: stats.pending > 0 ? 'bg-red-50 border-red-200' : 'bg-white', action:()=>setTab('orders') },
-                ].map(({ label, value, sub, icon, color, action }) => (
-                  <button key={label} onClick={action}
-                    className={`${color} border border-gray-200 rounded-xl p-5 text-left hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0`}>
-                    <p className="text-2xl mb-3">{icon}</p>
-                    <p className="text-2xl font-bold text-gray-900">{value}</p>
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mt-1">{label}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
-                  </button>
-                ))}
-              </div>
-
-              {/* Low stock alert */}
-              {stats.lowStock > 0 && (
-                <button onClick={() => setTab('products')}
-                  className="w-full bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 text-left hover:bg-amber-100 transition-colors">
-                  <span className="text-xl">⚠️</span>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-amber-800">{stats.lowStock} products almost sold out</p>
-                    <p className="text-xs text-amber-600">Tap to update stock</p>
-                  </div>
-                  <span className="text-amber-400">→</span>
-                </button>
-              )}
-
-              {/* Quick actions */}
-              <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Quick Actions</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { label:'Add Product',   sub:'Quick entry form', icon:'➕', color:'bg-orange-500 text-white', action:()=>setTab('products') },
-                    { label:'Import CSV',    sub:'Bulk add products', icon:'📄', color:'bg-white border border-gray-200', action:()=>setShowCSV(true) },
-                    { label:'View Orders',   sub:'Manage fulfillment', icon:'📦', color:'bg-white border border-gray-200', action:()=>setTab('orders') },
-                    { label:'Promo Codes',   sub:'Manage discounts', icon:'🏷️', color:'bg-white border border-gray-200', action:()=>setTab('promos') },
-                    { label:'QR Codes',      sub:'Download & print', icon:'📲', color:'bg-white border border-gray-200', action:()=>setTab('qr') },
-                    { label:'Analytics',     sub:'Revenue & insights', icon:'📊', color:'bg-white border border-gray-200', action:()=>setTab('analytics') },
-                  ].map(({ label, sub, icon, color, action }) => (
-                    <button key={label} onClick={action}
-                      className={`${color} rounded-xl p-4 text-left hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0`}>
-                      <p className="text-xl mb-2">{icon}</p>
-                      <p className="text-sm font-semibold">{label}</p>
-                      <p className="text-xs opacity-60">{sub}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Recent orders */}
-              {orders.length > 0 && (
-                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                    <h3 className="font-semibold text-gray-900 text-sm">Recent Orders</h3>
-                    <button onClick={() => setTab('orders')} className="text-xs text-orange-500 font-medium">View all</button>
-                  </div>
-                  <div className="divide-y divide-gray-50">
-                    {orders.slice(0,5).map(o => (
-                      <div key={o.id} className="flex items-center justify-between px-5 py-3">
-                        <div>
-                          <p className="text-sm font-mono font-medium text-gray-900">{o.order_code}</p>
-                          <p className="text-xs text-gray-400">{o.customer_name}</p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm font-medium text-gray-700">{formatPrice(o.total_amount)}</span>
-                          <Badge s={o.status} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Best sellers */}
-              {analytics.bestSellers?.length > 0 && (
-                <div className="bg-white border border-gray-200 rounded-xl p-5">
-                  <h3 className="font-semibold text-gray-900 mb-4">Top Products by Orders</h3>
-                  <div className="space-y-2">
-                    {analytics.bestSellers.map((s:any, i:number) => (
-                      <div key={s.sku} className="flex items-center gap-3">
-                        <span className="w-5 h-5 flex items-center justify-center bg-gray-100 text-gray-500 text-xs font-bold rounded-full flex-shrink-0">{i+1}</span>
-                        <div className="flex-1">
-                          <div className="flex justify-between items-center">
-                            <span className="font-mono text-xs font-medium text-gray-900">{s.sku}</span>
-                            <span className="text-xs text-gray-400">{s.qty} sold · {formatPrice(s.rev)}</span>
-                          </div>
-                          <div className="h-1.5 bg-gray-100 rounded-full mt-1 overflow-hidden">
-                            <div className="h-full bg-brand-orange rounded-full transition-all"
-                              style={{width: `${Math.round((s.qty / analytics.bestSellers[0].qty) * 100)}%`}} />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Revenue period cards */}
-              <div className="grid grid-cols-3 gap-4">
-                {[
-                  { label: 'All Time', value: analytics.revenue },
-                  { label: 'Last 30 Days', value: analytics.rev30 || 0 },
-                  { label: 'Last 7 Days', value: analytics.rev7 || 0 },
-                ].map(({ label, value }) => (
-                  <div key={label} className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-                    <p className="text-xs text-gray-400 tracking-widest uppercase mb-1">{label}</p>
-                    <p className="font-serif text-2xl text-brand-black">{formatPrice(value)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <AdminToday orders={orders} products={products as any} reviewsPending={counts.reviewsPending}
+              onGo={navigate}
+              onOpenOrder={o => { navigate({ tab: 'orders', sub: 'all' }); setSelectedOrderId(o.id); }} />
           )}
 
           {/* ══ PRODUCTS ══════════════════════════════════════════ */}
           {tab === 'products' && (
             <div className="space-y-0 max-w-screen-xl">
               {/* Sticky toolbar */}
-              <div className="sticky top-[57px] z-20 bg-gray-50 pb-3 pt-1 space-y-3">
+              <div className="sticky top-16 z-20 bg-[#F6F2ED] pb-3 pt-1 space-y-3">
                 {/* Row 1: Search + buttons */}
                 <div className="flex flex-wrap gap-3 items-center">
                   <div className="relative flex-1 min-w-48 max-w-sm">
@@ -1568,10 +1451,16 @@ export default function AdminPage() {
                       className="w-full border border-gray-200 rounded-lg pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:border-gray-400 bg-white shadow-sm" />
                     {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>}
                   </div>
+                  <label className="flex items-center gap-2 text-[13px] text-[#5C5C5C]">Stock
+                    <select value={stockFilter} onChange={e => setStockFilter(e.target.value as any)}
+                      className="h-10 border border-[#D9D0C5] rounded-lg px-2 text-sm bg-white text-brand-black">
+                      <option value="any">Any</option><option value="low">Running low (3 or fewer)</option><option value="soldout">Sold out</option>
+                    </select>
+                  </label>
                   <div className="flex gap-2 ml-auto">
                     <button onClick={loadProducts} className="border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white hover:bg-gray-50 transition-colors shadow-sm">↻</button>
                     <button onClick={() => setShowCSV(true)} className="border border-gray-800 rounded-lg px-4 py-2.5 text-sm bg-white hover:bg-gray-900 hover:text-white transition-colors shadow-sm">CSV</button>
-                  <button onClick={() => setBulkSale(v => !v)} className={`border rounded-lg px-4 py-2.5 text-sm transition-colors shadow-sm ${bulkSale ? 'bg-orange-500 text-white border-orange-500' : 'border-orange-300 text-orange-500 hover:bg-orange-50'}`}>🏷️ Bulk Sale</button>
+                  <button onClick={() => setBulkSale(v => !v)} className={`border rounded-lg px-4 py-2.5 text-sm transition-colors shadow-sm ${bulkSale ? 'bg-brand-green text-white border-brand-green' : 'border-brand-green text-brand-green hover:bg-[#FFFBF2]'}`}>🏷️ Bulk Sale</button>
                   </div>
                 </div>
                 {/* Row 2: Category tabs */}
@@ -1583,7 +1472,7 @@ export default function AdminPage() {
                       <button key={cat} onClick={() => setActiveCategory(cat)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
                           isActive
-                            ? 'bg-gray-900 text-white shadow-sm'
+                            ? 'bg-brand-green text-brand-ivory shadow-sm'
                             : 'bg-white border border-gray-200 text-gray-500 hover:border-gray-400 hover:text-gray-700'
                         }`}>
                         {cat}
@@ -1592,11 +1481,11 @@ export default function AdminPage() {
                     );
                   })}
                 </div>
-                {(search || activeCategory !== 'All') && (
+                {(search || activeCategory !== 'All' || stockFilter !== 'any') && (
                   <div className="flex items-center gap-2">
                     <p className="text-xs text-gray-400">{filtered.length} product{filtered.length!==1?'s':''}</p>
                     {(search || activeCategory !== 'All') && (
-                      <button onClick={() => { setSearch(''); setActiveCategory('All'); }} className="text-xs text-orange-500 underline">Clear filters</button>
+                      <button onClick={() => { setSearch(''); setActiveCategory('All'); setStockFilter('any'); }} className="text-xs font-semibold text-brand-green underline">Clear filters</button>
                     )}
                   </div>
                 )}
@@ -1605,13 +1494,13 @@ export default function AdminPage() {
 
               {/* Bulk Sale Panel */}
               {bulkSale && (
-                <div className="bg-orange-50 border border-orange-200 rounded-xl p-5 mb-4">
-                  <h3 className="font-semibold text-orange-800 mb-3">🏷️ Bulk Sale Pricing</h3>
+                <div className="bg-[#FFFBF2] border border-brand-green rounded-xl p-5 mb-4">
+                  <h3 className="font-semibold text-[#7A4B00] mb-3">🏷️ Bulk Sale Pricing</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                     <div>
                       <label className="text-xs text-gray-500 uppercase tracking-wider block mb-1">Category</label>
                       <select value={bulkCat} onChange={e => setBulkCat(e.target.value)}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-orange-400">
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-brand-green">
                         <option value="">Select category</option>
                         <option value="All">All Products</option>
                         {CATS.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1622,7 +1511,7 @@ export default function AdminPage() {
                       <input type="number" min="1" max="99" value={bulkPct}
                         onChange={e => setBulkPct(e.target.value)}
                         placeholder="e.g. 20"
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-orange-400" />
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-green" />
                     </div>
                     <div>
                       <p className="text-xs text-gray-400 mb-1">Preview</p>
@@ -1632,7 +1521,7 @@ export default function AdminPage() {
                     </div>
                     <div className="flex gap-2">
                       <button onClick={applyBulkSale} disabled={bulkBusy || !bulkCat || !bulkPct}
-                        className="flex-1 bg-orange-500 text-white py-2.5 text-sm font-semibold rounded-lg hover:bg-orange-600 disabled:opacity-50">
+                        className="flex-1 bg-brand-green text-white py-2.5 text-sm font-semibold rounded-lg hover:bg-brand-orange-light disabled:opacity-50">
                         {bulkBusy ? 'Applying...' : 'Apply Sale'}
                       </button>
                       <button onClick={clearBulkSale} disabled={bulkBusy || !bulkCat}
@@ -1641,7 +1530,7 @@ export default function AdminPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="text-xs text-orange-600 mt-3">⚠️ This will overwrite existing sale prices for the selected category.</p>
+                  <p className="text-xs text-brand-green mt-3">⚠️ This will overwrite existing sale prices for the selected category.</p>
                 </div>
               )}
 
@@ -1649,16 +1538,16 @@ export default function AdminPage() {
               <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-[#FBF8F4] border-b border-[#E6DED4]">
                       <tr>
-                        {['IMG','SKU','Product','Sizes','Price','Sale','Stock','QR','Status',''].map((h,i) => (
-                          <th key={i} className="text-left px-3 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                        {['','Product','Sizes','Price','Sale','Stock','On store',''].map((h,i) => (
+                          <th key={i} className="text-left px-3 py-2.5 text-xs font-semibold text-[#5C5C5C] whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {paginated.length === 0 ? (
-                        <tr><td colSpan={9} className="text-center py-16 text-gray-400">
+                        <tr><td colSpan={8} className="text-center py-16 text-[#5C5C5C]">
                           {search ? 'No results for "' + search + '"' : 'No products yet'}
                         </td></tr>
                       ) : paginated.map(p => {
@@ -1673,10 +1562,9 @@ export default function AdminPage() {
                         return (
                           <tr key={p.id} className="hover:bg-gray-50/50 transition-colors group cursor-pointer" onClick={() => setEditing(p)}>
                             <td className="px-3 py-3" onClick={e=>e.stopPropagation()}><ImageCell p={p} onDone={imgUploaded} /></td>
-                            <td className="px-3 py-3 font-mono text-xs text-gray-400 whitespace-nowrap">{p.sku}</td>
-                            <td className="px-3 py-3">
-                              <p className="font-medium text-gray-900">{p.name}</p>
-                              <p className="text-xs text-gray-400">{p.category}</p>
+                            <td className="px-3 py-3 min-w-[180px]">
+                              <p className="font-semibold text-brand-black">{p.name}</p>
+                              <p className="text-xs text-[#5C5C5C]">{p.sku} · {p.category}</p>
                             </td>
                             <td className="px-3 py-3 min-w-[140px]" onClick={e=>e.stopPropagation()}>
                               <SizeCell p={p} onSaved={loadProducts} />
@@ -1687,12 +1575,12 @@ export default function AdminPage() {
                                   <input type="number" autoFocus min="0" step="0.01" value={editPrices[p.id]}
                                     onChange={e=>setEditPrices(prev=>({...prev,[p.id]:e.target.value}))}
                                     onKeyDown={e=>{if(e.key==='Enter')savePrice(p);if(e.key==='Escape')setEditPrices(prev=>{const n={...prev};delete n[p.id];return n;});}}
-                                    className="w-24 border border-orange-400 rounded-sm px-2 py-1 text-xs focus:outline-none" />
-                                  <button onClick={()=>savePrice(p)} className="text-xs bg-orange-500 text-white px-2 py-1 rounded-sm">ok</button>
+                                    className="w-24 border border-brand-green rounded-sm px-2 py-1 text-xs focus:outline-none" />
+                                  <button onClick={()=>savePrice(p)} className="text-xs bg-brand-green text-white px-2 py-1 rounded-sm">ok</button>
                                 </div>
                               ) : (
                                 <button onClick={()=>setEditPrices(prev=>({...prev,[p.id]:String(p.price)}))}
-                                  className="text-sm font-medium text-gray-900 hover:text-orange-500 transition-colors" title="Click to edit">
+                                  className="text-sm font-medium text-gray-900 hover:text-brand-green transition-colors" title="Click to edit">
                                   {formatPrice(p.price)}
                                 </button>
                               )}
@@ -1714,7 +1602,7 @@ export default function AdminPage() {
                                       <span className="ml-1 text-[10px] font-bold text-white bg-red-500 px-1 py-0.5 rounded-sm">-{Math.round((1-p.compare_price/p.price)*100)}%</span>
                                     </div>
                                   ) : (
-                                    <span className="text-xs text-gray-300 hover:text-orange-400 transition-colors">+ sale</span>
+                                    <span className="text-xs text-gray-300 hover:text-brand-green transition-colors">+ sale</span>
                                   )}
                                 </button>
                               )}
@@ -1725,40 +1613,28 @@ export default function AdminPage() {
                                   <input type="number" autoFocus min="0" value={editStocks[p.sku]}
                                     onChange={e=>setEditStocks(prev=>({...prev,[p.sku]:e.target.value}))}
                                     onKeyDown={e=>{if(e.key==='Enter')saveStock(p);if(e.key==='Escape')setEditStocks(prev=>{const n={...prev};delete n[p.sku];return n;});}}
-                                    className="w-20 border border-orange-400 rounded-sm px-2 py-1 text-xs focus:outline-none" />
-                                  <button onClick={()=>saveStock(p)} className="text-xs bg-orange-500 text-white px-2 py-1 rounded-sm">ok</button>
+                                    className="w-20 border border-brand-green rounded-sm px-2 py-1 text-xs focus:outline-none" />
+                                  <button onClick={()=>saveStock(p)} className="text-xs bg-brand-green text-white px-2 py-1 rounded-sm">ok</button>
                                 </div>
                               ) : (
                                 <button onClick={()=>setEditStocks(prev=>({...prev,[p.sku]:String(stock)}))}
-                                  className={`text-xs font-bold hover:underline ${dispStock<=0?'text-red-500':dispStock<=5?'text-orange-500':'text-emerald-600'}`}>
+                                  className={`text-xs font-bold hover:underline ${dispStock<=0?'text-red-500':dispStock<=5?'text-brand-green':'text-emerald-600'}`}>
                                   {dispStock} units
                                 </button>
                               )}
                             </td>
-                            {/* QR Code */}
                             <td className="px-3 py-3" onClick={e=>e.stopPropagation()}>
-                              <a
-                                href={'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(APP+'/p/'+p.sku)+'&bgcolor=FFFFFF&color=000000&margin=8'}
-                                download={p.sku+'.png'}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title={'Download QR for '+p.sku}
-                                className="block group/qr">
-                                <img
-                                  src={'https://api.qrserver.com/v1/create-qr-code/?size=60x60&data='+encodeURIComponent(APP+'/p/'+p.sku)+'&bgcolor=FAFAFA&color=0A0A0A&margin=4'}
-                                  alt={p.sku}
-                                  className="w-10 h-10 rounded-sm border border-gray-100 group-hover/qr:border-orange-400 transition-colors"
-                                />
-                              </a>
+                              <button onClick={()=>toggleStatus(p)} role="switch" aria-checked={p.status==='active'}
+                                aria-label={p.name + (p.status==='active' ? ' is on the store' : ' is hidden')}
+                                className={`relative w-10 h-6 rounded-full transition-colors ${p.status==='active'?'bg-brand-green':'bg-[#C9C2B9]'}`}>
+                                <span className={`absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white transition-all ${p.status==='active'?'right-[3px]':'left-[3px]'}`} />
+                              </button>
                             </td>
-
-                            <td className="px-3 py-3"><Badge s={p.status} /></td>
                             <td className="px-3 py-3" onClick={e=>e.stopPropagation()}>
-                              <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onClick={()=>setEditing(p)} title="Edit" className="text-xs px-2 py-1.5 border border-orange-200 text-orange-500 hover:bg-orange-50 rounded-sm">edit</button>
-                                <a href={'/p/'+p.sku} target="_blank" rel="noopener noreferrer" className="text-xs px-2 py-1.5 border border-gray-200 hover:border-gray-400 rounded-sm">view</a>
-                                <button onClick={()=>toggleStatus(p)} className="text-xs px-2 py-1.5 border border-gray-200 hover:border-gray-400 rounded-sm">{p.status==='active'?'off':'on'}</button>
-                                <button onClick={()=>deleteProd(p)} className="text-xs px-2 py-1.5 border border-red-100 text-red-400 hover:border-red-300 rounded-sm">del</button>
+                              <div className="flex gap-1">
+                                <button onClick={()=>setEditing(p)} className="text-[13px] font-semibold px-3 py-1.5 border border-[#D9D0C5] bg-white rounded-lg hover:border-brand-green">Edit</button>
+                                <a href={'/p/'+p.sku} target="_blank" rel="noopener noreferrer" className="text-[13px] px-3 py-1.5 border border-[#D9D0C5] bg-white rounded-lg hover:border-brand-green">View</a>
+                                <button onClick={()=>deleteProd(p)} aria-label={'Delete ' + p.name} className="text-[13px] px-3 py-1.5 border border-[#E8BDBD] text-[#9B2C2C] bg-white rounded-lg hover:bg-[#FDF3F3]">Delete</button>
                               </div>
                             </td>
                           </tr>
@@ -1774,7 +1650,7 @@ export default function AdminPage() {
                     <div className="flex gap-1">
                       <button onClick={()=>setPage(p=>Math.max(0,p-1))} disabled={page===0} className="px-3 py-1.5 border border-gray-200 rounded-sm hover:border-gray-400 disabled:opacity-40">Prev</button>
                       {Array.from({length:Math.min(totalPages,5)},(_,i)=>(
-                        <button key={i} onClick={()=>setPage(i)} className={`px-3 py-1.5 border rounded-sm transition-colors ${i===page?'border-gray-900 bg-gray-900 text-white':'border-gray-200 hover:border-gray-400'}`}>{i+1}</button>
+                        <button key={i} onClick={()=>setPage(i)} className={`px-3 py-1.5 border rounded-sm transition-colors ${i===page?'border-brand-green bg-brand-green text-brand-ivory':'border-gray-200 hover:border-gray-400'}`}>{i+1}</button>
                       ))}
                       <button onClick={()=>setPage(p=>Math.min(totalPages-1,p+1))} disabled={page===totalPages-1} className="px-3 py-1.5 border border-gray-200 rounded-sm hover:border-gray-400 disabled:opacity-40">Next</button>
                     </div>
@@ -1782,138 +1658,21 @@ export default function AdminPage() {
                 )}
               </div>
 
-              <QuickAdd onAdded={loadProducts} />
-              <p className="text-xs text-gray-400 text-center">Tip: Click row to edit • Hover image to upload • Click price/stock to edit inline • Hover row for actions</p>
+              <div id="quick-add" className="scroll-mt-24"><QuickAdd onAdded={loadProducts} /></div>
+              <p className="text-xs text-[#5C5C5C] text-center">Tip: click a row to edit · click the photo to upload · click a price or stock number to change it</p>
             </div>
           )}
 
           {/* ══ ORDERS ════════════════════════════════════════════ */}
           {tab === 'orders' && (
-            <div className="space-y-4 max-w-5xl">
-              {/* Search + filter controls */}
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <input type="text" placeholder="Search by name, order code, phone..." value={orderSearch}
-                    onChange={e => setOrderSearch(e.target.value)}
-                    className="flex-1 min-w-[200px] border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-900" />
-                  <select value={orderStatus} onChange={e => setOrderStatus(e.target.value)}
-                    className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none">
-                    <option value="all">All Status</option>
-                    <option value="pending">Pending</option>
-                    <option value="paid">Paid</option>
-                    <option value="processing">Processing</option>
-                    <option value="shipped">Shipped</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                  <button onClick={loadOrders} className="border border-gray-200 rounded-lg px-4 py-2 text-sm bg-white hover:bg-gray-50">Refresh</button>
-                  <button onClick={autoCancelOrders} className="border border-red-200 rounded-lg px-4 py-2 text-sm bg-red-50 text-red-600 hover:bg-red-100">
-                    Auto-Cancel Unpaid (24h+)
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <span>{filteredOrders.length} of {orders.length} orders</span>
-                  {selectedOrders.size > 0 && (
-                    <div className="flex items-center gap-2 ml-4">
-                      <span className="font-medium text-gray-900">{selectedOrders.size} selected</span>
-                      <select value={bulkStatus} onChange={e => setBulkStatus(e.target.value)}
-                        className="border border-gray-300 rounded px-2 py-1 text-xs bg-white">
-                        <option value="">Set status...</option>
-                        <option value="paid">Paid</option>
-                        <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                      <button onClick={bulkUpdateOrders} disabled={!bulkStatus}
-                        className="bg-gray-900 text-white px-3 py-1 rounded text-xs hover:bg-gray-700 disabled:opacity-40">
-                        Apply
-                      </button>
-                      <button onClick={() => setSelectedOrders(new Set())} className="text-gray-400 hover:text-gray-600">Clear</button>
-                    </div>
-                  )}
-                </div>
-              </div>
-              {orders.length === 0 ? (
-                <div className="text-center py-20 bg-white rounded-xl border border-gray-200">
-                  <p className="text-4xl mb-4">📭</p><p className="text-gray-400">No orders yet</p>
-                </div>
-              ) : filteredOrders.map(order => {
-                const pay = order.payments?.[0];
-                const isSelected = selectedOrders.has(order.id);
-                return (
-                  <div key={order.id} className={`bg-white border rounded-xl overflow-hidden shadow-sm transition-all ${isSelected ? 'border-brand-orange ring-1 ring-brand-orange/30' : 'border-gray-200'}`}>
-                    <div className="flex flex-wrap justify-between gap-3 px-5 py-4 border-b border-gray-100">
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <input type="checkbox" checked={isSelected}
-                          onChange={e => { const s = new Set(selectedOrders); e.target.checked ? s.add(order.id) : s.delete(order.id); setSelectedOrders(s); }}
-                          className="w-4 h-4 accent-orange-500" />
-                        <span className="font-mono font-bold text-gray-900 text-sm tracking-wide">{order.order_code}</span>
-                        <Badge s={order.status} />
-                        {pay && pay.status !== order.status && <Badge s={pay.status} />}
-                        {pay?.payment_method && <PaymentBadge method={pay.payment_method} />}
-                        {order.payment_method_type && !pay?.payment_method && <PaymentBadge method={order.payment_method_type} />}
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-gray-900">{formatPrice(order.total_amount)}</p>
-                        <p className="text-xs text-gray-400">{formatDate(order.created_at)}</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-5 py-4 border-b border-gray-50 text-sm">
-                      <div>
-                        <p className="text-xs text-gray-400 mb-1">Customer</p>
-                        <p className="font-medium text-gray-900">{order.customer_name}</p>
-                        <p className="text-xs text-gray-400">{order.contact_number}</p>
-                      </div>
-                      <div className="sm:col-span-1">
-                        <p className="text-xs text-gray-400 mb-1">Address</p>
-                        <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">{order.address_full}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-400 mb-1">Shipping</p>
-                        <p className="text-xs font-medium">{formatPrice(order.shipping_fee||0)}</p>
-                        <p className="text-xs text-gray-400">{order.region||'-'} - {order.courier||'TBD'}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-400 mb-1">Breakdown</p>
-                        <p className="text-xs">Items: {formatPrice(order.subtotal||order.total_amount)}</p>
-                        <p className="text-xs">Ship: {formatPrice(order.shipping_fee||0)}</p>
-                        <p className="text-xs font-bold text-gray-900">Total: {formatPrice(order.total_amount)}</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3 px-5 py-3">
-                      <div className="flex flex-wrap gap-1.5 flex-1">
-                        {order.order_items?.map((item,i) => (
-                          <span key={i} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-sm font-mono">{item.sku} x{item.quantity}</span>
-                        ))}
-                      </div>
-                      {pay?.payment_proof_url && (
-                        <button type="button" onClick={()=>openProof(pay.payment_proof_url!)}
-                          className="inline-flex items-center gap-1 text-xs bg-brand-orange text-white px-2.5 py-1 font-medium hover:bg-orange-600 transition-colors rounded-sm">
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                          View Proof
-                        </button>
-                      )}
-                      <div className="flex gap-2 flex-wrap">
-                        <select defaultValue={order.status} onChange={e=>updateOrder(order.id,e.target.value)}
-                          className="text-xs border border-gray-200 rounded-sm px-3 py-1.5 bg-white focus:outline-none">
-                          <option value="pending">Pending</option><option value="paid">Paid</option>
-                          <option value="shipped">Shipped</option><option value="cancelled">Cancelled</option>
-                        </select>
-                        {pay?.status==='pending'&&pay?.payment_method!=='COD'&&<>
-                          <button onClick={()=>verifyPayment(order.id)} className="text-xs px-4 py-1.5 bg-emerald-500 text-white rounded-sm hover:bg-emerald-600">Verify</button>
-                          <button onClick={()=>rejectPayment(order.id)} className="text-xs px-4 py-1.5 bg-red-500 text-white rounded-sm hover:bg-red-600">Reject</button>
-                        </>}
-                        <a href={`/admin/print/${order.id}`} target="_blank"
-                          className="text-xs px-3 py-1.5 border border-gray-200 text-gray-500 rounded-sm hover:bg-gray-50 flex items-center gap-1.5">
-                          🖨️ Print Slip
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <AdminOrders orders={orders} products={products as any}
+              view={orderView} onViewChange={v => { setOrderView(v); setSub(v); }}
+              selectedId={selectedOrderId} onSelect={setSelectedOrderId}
+              onVerify={verifyPayment} onReject={rejectPayment}
+              onStatus={async (o, st) => { await updateOrder(o.id, st); }}
+              onTracking={saveTracking} onBulk={bulkSetStatus}
+              onAutoCancel={autoCancelOrders} onRefresh={loadOrders}
+              getProofUrl={proofSignedUrl} openProof={openProof} />
           )}
 
           {/* ══ ANALYTICS ═════════════════════════════════════════ */}
@@ -1941,7 +1700,7 @@ export default function AdminPage() {
                       <div key={status} className="flex items-center gap-3">
                         <span className="text-xs text-gray-500 w-20 capitalize">{status}</span>
                         <div className="flex-1 bg-gray-100 h-2 rounded-full overflow-hidden">
-                          <div className="h-full bg-orange-500 rounded-full transition-all" style={{ width:(count/analytics.total*100)+'%' }} />
+                          <div className="h-full bg-brand-green rounded-full transition-all" style={{ width:(count/analytics.total*100)+'%' }} />
                         </div>
                         <span className="text-xs font-semibold text-gray-700 w-6">{count}</span>
                       </div>
@@ -1976,7 +1735,7 @@ export default function AdminPage() {
                         return (
                           <div key={day} className="flex flex-col items-center gap-1 flex-shrink-0">
                             <span className="text-[10px] text-gray-400">{formatPrice(amount)}</span>
-                            <div className="w-9 bg-orange-500 rounded-t-sm transition-all" style={{ height:Math.max(pct,4)+'%' }} title={day} />
+                            <div className="w-9 bg-brand-green rounded-t-sm transition-all" style={{ height:Math.max(pct,4)+'%' }} title={day} />
                             <span className="text-[10px] text-gray-300">{day.slice(5)}</span>
                           </div>
                         );
@@ -1998,7 +1757,7 @@ export default function AdminPage() {
                       <span className="font-mono text-lg font-bold text-gray-900">{promo.code}</span>
                       <span className={`text-xs px-2 py-0.5 rounded-sm ${promo.active?'bg-emerald-50 text-emerald-700':'bg-gray-100 text-gray-400'}`}>{promo.active?'Active':'Off'}</span>
                     </div>
-                    <p className="text-sm font-semibold text-orange-500 mb-1">{promo.type==='percent'?promo.value+'% OFF':promo.type==='fixed'?'P'+promo.value+' OFF':'FREE SHIPPING'}</p>
+                    <p className="text-sm font-semibold text-brand-green mb-1">{promo.type==='percent'?promo.value+'% OFF':promo.type==='fixed'?'P'+promo.value+' OFF':'FREE SHIPPING'}</p>
                     {promo.min_order>0&&<p className="text-xs text-gray-400">Min: P{promo.min_order}</p>}
                     <p className="text-xs text-gray-400 mt-0.5">Used: {promo.uses||0}{promo.max_uses?' / '+promo.max_uses:''}</p>
                     <div className="flex gap-2 mt-4">
@@ -2030,7 +1789,7 @@ export default function AdminPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <span className="text-orange-400">{'*'.repeat(r.rating)+'_'.repeat(5-r.rating)}</span>
+                        <span className="text-brand-green">{'*'.repeat(r.rating)+'_'.repeat(5-r.rating)}</span>
                         <span className="font-semibold text-sm text-gray-900">{r.customer_name}</span>
                         <span className="text-xs text-gray-400">{r.products?.name||r.sku}</span>
                         {!r.verified&&<span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-sm font-medium">Pending</span>}
@@ -2061,7 +1820,7 @@ export default function AdminPage() {
                       onChange={e=>setQrSku(e.target.value.toUpperCase())}
                       onKeyDown={e=>e.key==='Enter'&&searchQR()}
                       className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-gray-400" />
-                    <button onClick={searchQR} className="bg-gray-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-700 transition-colors">Generate</button>
+                    <button onClick={searchQR} className="bg-brand-green text-brand-ivory px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-brand-orange-light transition-colors">Generate</button>
                   </div>
                   {qrProd && (
                     <div className="text-center">
@@ -2072,7 +1831,7 @@ export default function AdminPage() {
                       <div className="flex gap-2 justify-center">
                         <a href={'https://api.qrserver.com/v1/create-qr-code/?size=600x600&data='+encodeURIComponent(APP+'/p/'+qrProd.sku)+'&bgcolor=FFFFFF&color=000000&margin=20'}
                           download={qrProd.sku+'.png'} target="_blank" rel="noopener noreferrer"
-                          className="bg-gray-900 text-white text-xs px-4 py-2 rounded-sm hover:bg-gray-700 transition-colors">Download PNG</a>
+                          className="bg-brand-green text-brand-ivory text-xs px-4 py-2 rounded-lg hover:bg-brand-orange-light transition-colors">Download PNG</a>
                         <a href={'/p/'+qrProd.sku} target="_blank" rel="noopener noreferrer"
                           className="border border-gray-200 text-gray-600 text-xs px-4 py-2 rounded-sm hover:border-gray-400 transition-colors">View Page</a>
                       </div>
@@ -2087,7 +1846,7 @@ export default function AdminPage() {
                     {products.length>4&&<p className="text-gray-300">...{products.length-4} more</p>}
                   </div>
                   <button onClick={bulkQR} disabled={genZip||products.length===0}
-                    className="w-full bg-gray-900 text-white py-3 text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50">
+                    className="w-full bg-brand-green text-brand-ivory py-3 text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50">
                     {genZip ? 'Generating...' : 'Download All ' + products.length + ' QR Codes (ZIP)'}
                   </button>
                 </div>
@@ -2101,7 +1860,7 @@ export default function AdminPage() {
                     <p className="text-xs text-gray-700 truncate mb-2">{p.name}</p>
                     <a href={'https://api.qrserver.com/v1/create-qr-code/?size=600x600&data='+encodeURIComponent(APP+'/p/'+p.sku)+'&bgcolor=FFFFFF&color=000000&margin=20'}
                       download={p.sku+'.png'} target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-orange-500 underline hover:opacity-80">Download</a>
+                      className="text-xs text-brand-green underline hover:opacity-80">Download</a>
                   </div>
                 ))}
               </div>
@@ -2113,7 +1872,7 @@ export default function AdminPage() {
             <div className="max-w-3xl space-y-6">
 
               {/* Store Info */}
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+              <div id="settings-store" className="scroll-mt-24 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                 <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-semibold text-gray-900 text-sm">Store Info</h3></div>
                 <div className="divide-y divide-gray-50">
                   {[{ label:'Store URL', value:'ast3r.store' },{ label:'Admin Email', value:'admin@ast3r.store' },{ label:'Contact', value:'inquiry@ast3r.store' },{ label:'Phone', value:'0967-4000-040' },{ label:'Instagram', value:'@ast3r.ph' },{ label:'Location', value:'Amadeo, Cavite, PH' }].map(({ label, value }) => (
@@ -2127,7 +1886,7 @@ export default function AdminPage() {
 
               {/* Shipping + System */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                <div id="settings-shipping" className="scroll-mt-24 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                   <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-semibold text-gray-900 text-sm">Shipping Rates</h3></div>
                   <div className="divide-y divide-gray-50">
                     {[{ label:'Metro Manila', value:'P100' },{ label:'Luzon', value:'P150' },{ label:'Visayas', value:'P200' },{ label:'Mindanao', value:'P250' },{ label:'International', value:'P800' }].map(({ label, value }) => (
@@ -2152,14 +1911,14 @@ export default function AdminPage() {
               </div>
 
               {/* Payment QR Upload */}
-              <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
+              <div id="settings-payment" className="scroll-mt-24 bg-white border border-gray-200 rounded-xl p-5 space-y-4">
                 <h3 className="font-semibold text-gray-900">Payment QR Code</h3>
                 <p className="text-xs text-gray-400">This single QR image is shown full-width at checkout. Upload your GCash, Maya, or bank QR here.</p>
                 <PaymentQRAdmin />
               </div>
 
               {/* Flash Sale Settings */}
-              <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
+              <div id="settings-flash" className="scroll-mt-24 bg-white border border-gray-200 rounded-xl p-5 space-y-4">
                 <h3 className="font-semibold text-gray-900">Flash Sale Banner</h3>
                 <FlashSaleAdmin />
               </div>
