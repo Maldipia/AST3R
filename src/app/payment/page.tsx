@@ -215,7 +215,7 @@ export default function PaymentPage() {
       {/* Top bar */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/" className="font-serif text-lg tracking-[0.15em] text-gray-900">AST3R</Link>
+          <Link href="/" aria-label="AST3R home"><img src="/brand/ast3r-symbol.png" alt="AST3R" width={36} height={33} className="h-8 w-auto" /></Link>
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <span className="text-gray-400">1. Details</span>
             <span className="mx-1">—</span>
@@ -238,7 +238,7 @@ export default function PaymentPage() {
                 <div className="bg-white border border-gray-200 rounded-xl p-5">
                   <div className="flex items-center justify-between mb-3">
                     <h2 className="font-semibold text-gray-900 text-sm">Delivering to</h2>
-                    <Link href="/checkout" className="text-xs text-orange-500 underline">Edit</Link>
+                    <Link href="/checkout" className="text-xs text-brand-green underline">Edit</Link>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
@@ -251,7 +251,7 @@ export default function PaymentPage() {
                     </div>
                     <div className="col-span-2">
                       <p className="text-xs text-gray-400 mb-0.5">Address</p>
-                      <p className="text-sm text-gray-700">{orderForm.address_full}, {orderForm.city}</p>
+                      <p className="text-sm text-gray-700">{orderForm.address_full}</p>
                     </div>
                     {orderForm.courier && (
                       <div>
@@ -280,9 +280,9 @@ export default function PaymentPage() {
                     <p className="text-xs text-center px-4">Payment QR not yet uploaded.<br/>Go to Admin → Settings → Payment QR</p>
                   </div>
                 )}
-                <div className="px-5 py-4 bg-orange-50 border-t border-orange-100 flex items-center justify-between">
+                <div className="px-5 py-4 bg-[#FFFBF2] border-t border-[#E9C98A] flex items-center justify-between">
                   <span className="text-sm text-gray-600 font-medium">Amount to pay</span>
-                  <span className="font-bold text-2xl text-orange-500">{formatPrice(total)}</span>
+                  <span className="font-bold text-2xl text-brand-green">{formatPrice(total)}</span>
                 </div>
               </div>
 
@@ -338,7 +338,7 @@ export default function PaymentPage() {
                   onDragOver={e => e.preventDefault()}
                   onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) handleProofFile(f); }}
                   className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
-                    proofFile ? 'border-orange-400 bg-orange-50' : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                    proofFile ? 'border-brand-green bg-[#FFFBF2]' : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
                   }`}>
                   <input
                     ref={fileRef}
@@ -349,14 +349,14 @@ export default function PaymentPage() {
                   />
                   {proofPrev ? (
                     <div className="space-y-2">
-                      <img src={proofPrev} alt="Proof preview" className="max-h-48 mx-auto rounded-lg object-contain border border-orange-200" />
-                      <p className="text-xs text-orange-600 font-medium">✓ {proofFile?.name}</p>
+                      <img src={proofPrev} alt="Proof preview" className="max-h-48 mx-auto rounded-lg object-contain border border-[#E9C98A]" />
+                      <p className="text-xs text-brand-green font-medium">✓ {proofFile?.name}</p>
                       <p className="text-xs text-gray-400">Click to replace</p>
                     </div>
                   ) : proofFile ? (
                     <div className="space-y-1">
                       <p className="text-2xl">📄</p>
-                      <p className="text-sm font-medium text-orange-600">✓ {proofFile.name}</p>
+                      <p className="text-sm font-medium text-brand-green">✓ {proofFile.name}</p>
                       <p className="text-xs text-gray-400">Click to replace</p>
                     </div>
                   ) : (
@@ -375,9 +375,9 @@ export default function PaymentPage() {
 
               <div className="bg-white border border-gray-200 rounded-xl p-5">
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={giftWrap} onChange={e => setGiftWrap(e.target.checked)} className="mt-0.5 accent-orange-500 w-4 h-4" />
+                  <input type="checkbox" checked={giftWrap} onChange={e => setGiftWrap(e.target.checked)} className="mt-0.5 accent-[#0B2812] w-4 h-4" />
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">🎁 Add Gift Wrapping <span className="text-orange-500">+P50</span></p>
+                    <p className="text-sm font-semibold text-gray-900">🎁 Add Gift Wrapping <span className="text-brand-green">+P50</span></p>
                     <p className="text-xs text-gray-400 mt-0.5">Premium packaging with AST3R ribbon. Add a personal message below.</p>
                   </div>
                 </label>
@@ -388,13 +388,13 @@ export default function PaymentPage() {
                       rows={2} className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm resize-none focus:outline-none focus:border-gray-400" />
                     {/* Gift card preview */}
                     {giftMsg && (
-                      <div className="border border-orange-200 bg-orange-50 rounded-lg p-4 relative overflow-hidden">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-400 to-orange-300" />
-                        <p className="text-[10px] tracking-[0.25em] uppercase text-orange-400 mb-2 font-medium">AST3R Gift Message Preview</p>
+                      <div className="border border-[#E9C98A] bg-[#FFFBF2] rounded-lg p-4 relative overflow-hidden">
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-brand-gold" />
+                        <p className="text-[10px] tracking-[0.25em] uppercase text-brand-green mb-2 font-medium">Gift message preview</p>
                         <p className="text-sm text-gray-700 leading-relaxed italic">&ldquo;{giftMsg}&rdquo;</p>
                         <div className="mt-2 flex items-center gap-1.5">
-                          <span className="text-orange-400 text-xs">⊛</span>
-                          <span className="text-[10px] text-orange-400 tracking-wider">AST3R Fashion · With love</span>
+                          <span className="text-brand-green text-xs">⊛</span>
+                          <span className="text-[10px] text-brand-green tracking-wider">AST3R · With love</span>
                         </div>
                       </div>
                     )}
@@ -449,7 +449,7 @@ export default function PaymentPage() {
                   )}
                   <div className="flex justify-between font-bold text-gray-900 text-base pt-2 border-t border-gray-200">
                     <span>Total</span>
-                    <span className="text-orange-500">{formatPrice(total)}</span>
+                    <span className="text-brand-green">{formatPrice(total)}</span>
                   </div>
                 </div>
 
@@ -468,7 +468,7 @@ export default function PaymentPage() {
                   </div>
                   <span className="text-xs text-gray-500 leading-relaxed">
                     I have read and agree to AST3R's{' '}
-                    <button type="button" onClick={() => setShowPolicy(true)} className="text-gray-900 underline underline-offset-2 hover:text-orange-500 transition-colors font-medium">
+                    <button type="button" onClick={() => setShowPolicy(true)} className="text-gray-900 underline underline-offset-2 hover:text-brand-green transition-colors font-medium">
                       Purchase & Return Policy
                     </button>
                     , including the no-exchange policy on sale items.
@@ -541,7 +541,7 @@ export default function PaymentPage() {
                   'Item arrives with a manufacturing defect that was not disclosed',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-orange-500 mt-0.5 flex-shrink-0">—</span>
+                    <span className="text-brand-green mt-0.5 flex-shrink-0">—</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -572,7 +572,7 @@ export default function PaymentPage() {
               Close
             </button>
             <button onClick={() => { setPolicyAgreed(true); setShowPolicy(false); }}
-              className="flex-1 bg-gray-900 text-white py-3 text-xs tracking-[0.2em] uppercase font-medium hover:bg-orange-500 transition-all">
+              className="flex-1 bg-gray-900 text-white py-3 text-xs tracking-[0.2em] uppercase font-medium hover:bg-[#FFFBF2]0 transition-all">
               I Agree & Continue
             </button>
           </div>

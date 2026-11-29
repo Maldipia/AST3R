@@ -125,7 +125,7 @@ export default function CartDrawer() {
                           className="relative w-[68px] h-[88px] bg-brand-cream flex-shrink-0 overflow-hidden rounded-sm hover:opacity-80 transition-opacity">
                           {item.image_url
                             ? <Image src={item.image_url} alt={item.name} fill className="object-cover object-top" sizes="68px"/>
-                            : <div className="absolute inset-0 flex items-center justify-center font-serif text-xs text-brand-gray">AST3R</div>}
+                            : <div className="absolute inset-0 flex items-center justify-center"><img src="/brand/ast3r-symbol.png" alt="" aria-hidden="true" className="w-6 opacity-25" /></div>}
                         </a>
 
                         {/* Details */}

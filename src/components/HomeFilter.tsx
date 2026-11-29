@@ -179,7 +179,7 @@ export default function HomeFilter({
                       sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw" />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="font-serif text-xl text-brand-gray">AST3R</span>
+                      <img src="/brand/ast3r-symbol.png" alt="" aria-hidden="true" className="w-10 opacity-25" />
                     </div>
                   )}
 

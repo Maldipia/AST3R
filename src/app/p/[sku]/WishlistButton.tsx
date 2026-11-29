@@ -24,7 +24,7 @@ export default function WishlistButton({ sku }: { sku: string }) {
     <button onClick={toggle} aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
       className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 border transition-all duration-200 text-xs tracking-wide ${
         saved
-          ? 'border-brand-orange text-brand-orange bg-orange-50'
+          ? 'border-brand-orange text-brand-orange bg-[#FFFBF2]'
           : 'border-brand-light text-brand-gray hover:border-brand-orange hover:text-brand-orange'
       }`}>
       <svg className="w-4 h-4" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">

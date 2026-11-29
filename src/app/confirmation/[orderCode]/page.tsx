@@ -41,7 +41,7 @@ export default async function ConfirmationPage({
       {/* ── Top Bar ──────────────────────────────────────── */}
       <div className="border-b border-brand-light">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="font-serif text-xl tracking-[0.15em]">AST3R</Link>
+          <Link href="/" aria-label="AST3R home"><img src="/brand/ast3r-symbol.png" alt="AST3R" width={36} height={33} className="h-8 w-auto" /></Link>
           <div className="flex items-center gap-2 text-xs tracking-wide text-brand-gray">
             <span className="line-through opacity-40">1. Details</span>
             <span className="text-brand-light">—</span>

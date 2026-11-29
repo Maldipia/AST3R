@@ -19,7 +19,7 @@ export default function ImageGallery({ mainImage, extraImages, name }: Props) {
 
   if (all.length === 0) return (
     <div className="absolute inset-0 flex items-center justify-center">
-      <span className="font-serif text-4xl text-brand-light">AST3R</span>
+      <img src="/brand/ast3r-symbol.png" alt="" aria-hidden="true" className="w-16 opacity-25" />
     </div>
   );
 

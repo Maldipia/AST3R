@@ -30,7 +30,7 @@ export default function RecentlyViewed({ currentSku }: { currentSku: string }) {
                   {p.image_url ? (
                     <Image src={p.image_url} alt={p.name} fill className="object-cover object-top group-hover:scale-105 transition-transform duration-500" sizes="25vw" />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center font-serif text-sm text-brand-gray">AST3R</div>
+                    <div className="absolute inset-0 flex items-center justify-center"><img src="/brand/ast3r-symbol.png" alt="" aria-hidden="true" className="w-8 opacity-25" /></div>
                   )}
                 </div>
                 <p className="text-[10px] text-brand-gray tracking-widest uppercase">{p.category}</p>

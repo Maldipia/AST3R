@@ -45,58 +45,35 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-black flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-brand-ivory flex items-center justify-center px-4">
+      <div className="w-full max-w-sm bg-white border border-[#E6DED4] rounded-2xl px-7 py-9">
 
-        {/* Logo */}
-        <div className="text-center mb-12">
-          <span className="font-serif text-4xl tracking-[0.2em] text-brand-white">AST3R</span>
-          <p className="text-brand-gray text-xs tracking-widest uppercase mt-2">Admin Portal</p>
-          <div className="w-8 h-0.5 bg-brand-orange mx-auto mt-4" />
+        <div className="text-center mb-8">
+          <img src="/brand/ast3r-symbol.png" alt="AST3R" className="h-14 w-auto mx-auto" />
+          <p className="text-[#7A6433] text-[11px] font-semibold tracking-[0.12em] uppercase mt-3">Admin</p>
+          <div className="w-8 h-px bg-brand-gold mx-auto mt-3" />
         </div>
 
-        {/* Form */}
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <label className="block text-xs tracking-widest uppercase text-brand-gray mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@ast3r.store"
-              className="w-full bg-transparent border border-[#2A2A2A] text-brand-white px-4 py-3 text-sm placeholder:text-[#444] focus:outline-none focus:border-brand-orange transition-colors"
-              required
-            />
+            <label htmlFor="admin-email" className="block text-[13px] font-semibold text-brand-black mb-1.5">Email</label>
+            <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@ast3r.store" className="w-full bg-white border border-[#D9D0C5] rounded-lg text-brand-black px-4 py-3 text-sm placeholder:text-[#8A8A8A] focus:outline-none focus:border-brand-green transition-colors" required />
           </div>
 
           <div>
-            <label className="block text-xs tracking-widest uppercase text-brand-gray mb-2">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full bg-transparent border border-[#2A2A2A] text-brand-white px-4 py-3 text-sm placeholder:text-[#444] focus:outline-none focus:border-brand-orange transition-colors"
-              required
-            />
+            <label htmlFor="admin-password" className="block text-[13px] font-semibold text-brand-black mb-1.5">Password</label>
+            <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-white border border-[#D9D0C5] rounded-lg text-brand-black px-4 py-3 text-sm placeholder:text-[#8A8A8A] focus:outline-none focus:border-brand-green transition-colors" required />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-brand-orange text-brand-white py-4 text-sm font-medium tracking-widest uppercase transition-all hover:bg-brand-orange-light disabled:opacity-50 mt-2"
-          >
-            {loading ? 'Signing in…' : 'Sign In'}
+          <button type="submit" disabled={loading}
+            className="w-full bg-brand-green text-brand-ivory min-h-[48px] rounded-lg text-sm font-semibold transition-colors hover:bg-brand-orange-light disabled:opacity-50">
+            {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
-        <p className="text-center text-xs text-[#333] mt-8">
-          AST3R Fashion Admin · Secure Access
-        </p>
+        <p className="text-center text-xs text-[#5C5C5C] mt-8">AST3R Admin · Secure access</p>
       </div>
     </div>
   );

@@ -11,24 +11,18 @@ export const metadata: Metadata = {
   title:       'AST3R — Effortless Lifestyle Fashion',
   description: 'Thoughtfully selected dresses, sets and kidswear for everyday style. Shipping across the Philippines.',
   keywords:    ['fashion', 'clothing', 'Philippines', 'AST3R', 'dresses', 'coords', 'kidswear'],
-  icons: {
-    icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-    ],
-    shortcut: '/favicon.svg',
-    apple: '/favicon.svg',
-  },
+
   openGraph: {
     type:        'website',
     title:       'AST3R — Effortless Lifestyle Fashion',
     description: 'Thoughtfully selected dresses, sets and kidswear for everyday style.',
-    siteName:    'AST3R Fashion',
+    siteName:    'AST3R',
     url:         'https://www.ast3r.store',
     images: [{
       url:    'https://www.ast3r.store/og-image.jpg',
       width:  1200,
       height: 630,
-      alt:    'AST3R Fashion',
+      alt:    'AST3R — Effortless Lifestyle Fashion',
     }],
   },
   twitter: {
@@ -45,7 +39,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>
       <body className="font-sans antialiased">
         {children}

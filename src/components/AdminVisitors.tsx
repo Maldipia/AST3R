@@ -111,7 +111,7 @@ export default function AdminVisitors() {
               <div className="flex items-end gap-1.5 h-24">
                 {chart.map(d => (
                   <div key={d.day} className="flex-1 flex flex-col items-center justify-end h-full" title={`${d.day}: ${d.visitors} visitors, ${d.orders} orders`}>
-                    {d.orders > 0 && <span className="text-[10px] text-orange-600 font-medium">{d.orders}</span>}
+                    {d.orders > 0 && <span className="text-[10px] text-[#7A6433] font-medium">{d.orders}</span>}
                     <div className="w-full bg-gray-800 rounded-sm" style={{ height: `${Math.max(2, (d.visitors / maxV) * 100)}%` }} />
                   </div>
                 ))}
@@ -131,7 +131,7 @@ export default function AdminVisitors() {
                     <div key={s} className="flex items-center gap-2 text-xs">
                       <span className="w-20 text-gray-600">{SOURCE_LABEL[s] || s}</span>
                       <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-orange-500 rounded-full" style={{ width: `${(n / srcTotal) * 100}%` }} />
+                        <div className="h-full bg-brand-green rounded-full" style={{ width: `${(n / srcTotal) * 100}%` }} />
                       </div>
                       <span className="w-14 text-right text-gray-500">{n} · {Math.round((n / srcTotal) * 100)}%</span>
                     </div>

@@ -24,8 +24,9 @@ export default function ReturnsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: 'return_request',
           ...form,
+          request_type: form.type,   // return or exchange
+          type: 'return_request',
         }),
       });
     } catch {}

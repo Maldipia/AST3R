@@ -112,7 +112,7 @@ export default function OrderButton({ sku, name, price, salePrice, imageUrl, inS
                       : 'border-[#D4D4CF] text-brand-black hover:border-brand-black'}`}>
                     {s.size}
                     {!sold && s.quantity <= 3 && (
-                      <span className={`block text-[9px] mt-0.5 ${isSelected ? 'text-orange-300' : 'text-brand-orange'}`}>
+                      <span className={`block text-[9px] mt-0.5 ${isSelected ? 'text-brand-gold' : 'text-brand-orange'}`}>
                         {s.quantity} left
                       </span>
                     )}
