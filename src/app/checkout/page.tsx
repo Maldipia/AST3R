@@ -191,7 +191,7 @@ export default function CheckoutPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-gray-900 truncate">{item.name}</p>
-                          {item.size && <span className="inline-block mt-0.5 bg-brand-black text-white text-[9px] px-1.5 py-0.5">{item.size}</span>}
+                          {item.size && <span className="inline-block mt-0.5 bg-brand-green text-white text-[9px] px-1.5 py-0.5">{item.size}</span>}
                           <p className="text-[11px] text-gray-400 mt-0.5">× {item.quantity}</p>
                         </div>
                         <p className="text-sm font-semibold text-gray-900">{formatPrice(item.price * item.quantity)}</p>

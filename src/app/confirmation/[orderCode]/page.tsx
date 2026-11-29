@@ -73,12 +73,12 @@ export default async function ConfirmationPage({
         </div>
 
         {/* ── Order Code ────────────────────────────────── */}
-        <div className="bg-brand-black text-brand-white p-8 mb-8 text-center">
-          <p className="text-xs tracking-widest uppercase text-brand-gray mb-3">Order Code</p>
-          <p className="font-mono text-3xl font-medium tracking-widest text-brand-orange">
+        <div className="bg-brand-green text-brand-white p-8 mb-8 text-center">
+          <p className="text-xs tracking-widest uppercase text-brand-white/75 mb-3">Order Code</p>
+          <p className="font-mono text-3xl font-medium tracking-widest text-brand-gold">
             {order.order_code}
           </p>
-          <p className="text-xs text-brand-gray mt-3">
+          <p className="text-xs text-brand-white/75 mt-3">
             Save this code to track your order
           </p>
         </div>

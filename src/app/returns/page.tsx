@@ -79,7 +79,7 @@ export default function ReturnsPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {['return','exchange'].map(t => (
                     <button key={t} type="button" onClick={() => f('type', t)}
-                      className={`py-2.5 text-xs font-medium border transition-all capitalize ${form.type===t ? 'bg-brand-black text-white border-brand-black' : 'border-brand-light text-brand-gray hover:border-brand-black'}`}>
+                      className={`py-2.5 text-xs font-medium border transition-all capitalize ${form.type===t ? 'bg-brand-green text-white border-brand-black' : 'border-brand-light text-brand-gray hover:border-brand-black'}`}>
                       {t === 'return' ? '↩ Return' : '🔄 Exchange'}
                     </button>
                   ))}

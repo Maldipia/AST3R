@@ -197,7 +197,7 @@ export default function PaymentPage() {
   // Guard: wait for session data to load before rendering
   if (!orderForm || !cart) {
     return (
-      <div className="min-h-screen bg-[#FAFAF8] flex items-center justify-center">
+      <div className="min-h-screen bg-[#FBF6F2] flex items-center justify-center">
         <div className="text-center">
           <div className="w-6 h-6 border-2 border-brand-black border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs text-brand-gray tracking-widest uppercase">Loading order details...</p>

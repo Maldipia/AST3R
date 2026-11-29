@@ -2,3 +2,7 @@ node_modules/
 .next/
 node_modules/
 .next/
+
+# local env + editor config
+.env*.local
+.claude/

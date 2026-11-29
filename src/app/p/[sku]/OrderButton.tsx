@@ -105,7 +105,7 @@ export default function OrderButton({ sku, name, price, salePrice, imageUrl, inS
                     onClick={() => setSelected(isSelected ? undefined : s.size)}
                     className={`relative px-3 py-2 min-w-[52px] text-xs font-medium transition-all duration-150 border
                       ${sold ? 'border-[#D4D4CF] text-[#C0C0BA] line-through cursor-not-allowed'
-                      : isSelected ? 'border-brand-black bg-brand-black text-white shadow-sm'
+                      : isSelected ? 'border-brand-green bg-brand-green text-white shadow-sm'
                       : 'border-[#D4D4CF] text-brand-black hover:border-brand-black'}`}>
                     {s.size}
                     {!sold && s.quantity <= 3 && (
@@ -122,7 +122,7 @@ export default function OrderButton({ sku, name, price, salePrice, imageUrl, inS
 
         <button onClick={doBuy}
           className={`w-full py-4 text-xs tracking-[0.25em] uppercase font-medium transition-all duration-200 flex items-center justify-center gap-2
-            ${canOrder ? 'bg-brand-black text-white hover:bg-brand-orange' : 'bg-[#E8E6E2] text-[#A0A09A] cursor-default'}`}>
+            ${canOrder ? 'bg-brand-green text-white hover:bg-brand-orange-light' : 'bg-[#E8E6E2] text-[#A0A09A] cursor-default'}`}>
           {!selected && hasSizes ? 'Choose Size to Order' : 'Order Now'}
           {canOrder && (
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,7 +186,7 @@ export default function OrderButton({ sku, name, price, salePrice, imageUrl, inS
             </button>
             <button onClick={doBuy}
               className={`px-5 py-3 text-[11px] tracking-[0.15em] uppercase font-medium transition-colors ${
-                canOrder ? 'bg-brand-black text-white' : 'bg-brand-orange text-white'
+                canOrder ? 'bg-brand-green text-white' : 'bg-brand-orange text-white'
               }`}>
               {!selected && hasSizes ? 'Pick Size' : 'Order Now'}
             </button>

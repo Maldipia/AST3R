@@ -8,19 +8,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // AST3R brand bible palette (Nov 2026). Legacy key names are kept so every
+        // page picks up the new colours; `orange` is now the Forest Green accent.
         brand: {
-          black:  '#0A0A0A',
-          white:  '#FAFAF8',
-          cream:  '#F2F0EC',
-          gray:   '#8A8A8A',
-          light:  '#D4D4CF',
-          orange: '#E8571A',
-          'orange-light': '#FF7040',
+          black:  '#171717', // Soft Black: body text
+          white:  '#FBF6F2', // Warm Ivory: primary background
+          cream:  '#F3ECE4', // Ivory, one step deeper: section backgrounds
+          gray:   '#5C5C5C', // secondary text (passes 4.5:1 on ivory)
+          light:  '#E0D6CB', // borders, rules
+          orange: '#0B2812', // accent → Forest Green
+          'orange-light': '#2E5A37',
+          green:  '#0B2812', // Forest Green
+          gold:   '#BDA372', // Champagne Gold: rules and accents only, never body text
+          ivory:  '#FBF6F2',
         },
       },
       fontFamily: {
         serif:  ['var(--font-cormorant)', 'Georgia', 'serif'],
-        sans:   ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
+        sans:   ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       animation: {
         'fade-up':   'fadeUp 0.6s ease forwards',

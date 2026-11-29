@@ -7,9 +7,9 @@ import { Suspense }  from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title:       'AST3R Fashion — Elevated Essentials',
-  description: 'Trendy, high-quality fashion from Amadeo, Cavite. Shop tops, coords, dresses, kids sets and more. Nationwide delivery. GCash and COD accepted.',
-  keywords:    ['fashion', 'clothing', 'Philippines', 'Cavite', 'AST3R', 'elevated essentials', 'affordable fashion'],
+  title:       'AST3R — Effortless Lifestyle Fashion',
+  description: 'Thoughtfully selected dresses, sets and kidswear for everyday style. Shipping across the Philippines.',
+  keywords:    ['fashion', 'clothing', 'Philippines', 'AST3R', 'dresses', 'coords', 'kidswear'],
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type:        'website',
-    title:       'AST3R Fashion — Elevated Essentials',
-    description: 'Trendy fashion from Amadeo, Cavite. Nationwide delivery. GCash & COD accepted.',
+    title:       'AST3R — Effortless Lifestyle Fashion',
+    description: 'Thoughtfully selected dresses, sets and kidswear for everyday style.',
     siteName:    'AST3R Fashion',
     url:         'https://www.ast3r.store',
     images: [{
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card:        'summary_large_image',
-    title:       'AST3R Fashion',
-    description: 'Elevated essentials. Worldwide shipping.',
+    title:       'AST3R',
+    description: 'Effortless lifestyle fashion.',
   },
   metadataBase: new URL('https://www.ast3r.store'),
 };
@@ -56,16 +56,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           position="bottom-center"
           toastOptions={{
             style: {
-              background:    '#0A0A0A',
-              color:         '#FAFAF8',
-              border:        '1px solid #2A2A2A',
+              background:    '#0B2812',
+              color:         '#FBF6F2',
+              border:        '1px solid #0B2812',
               borderRadius:  '0px',
               fontSize:      '13px',
               letterSpacing: '0.02em',
               marginBottom:  '80px', // clear sticky buy bar on mobile
             },
-            success: { iconTheme: { primary: '#E8571A', secondary: '#FAFAF8' } },
-            error:   { iconTheme: { primary: '#EF4444', secondary: '#FAFAF8' } },
+            success: { iconTheme: { primary: '#BDA372', secondary: '#0B2812' } },
+            error:   { iconTheme: { primary: '#EF4444', secondary: '#FBF6F2' } },
           }}
         />
       </body>
