@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { getCart, removeFromCart, updateQty, cartTotal, cartCount, type CartItem } from '@/lib/cart';
+import { track } from '@/lib/analytics';
 import { formatPrice } from '@/lib/utils';
 import toast from 'react-hot-toast';
 
@@ -35,6 +36,7 @@ export default function CartDrawer() {
     setRemoving(key);
     setTimeout(() => {
       setCart(removeFromCart(sku, size));
+      track('remove_from_cart', { ic: sku, sku, d: { size: size || null } });
       setRemoving(null);
     }, 250);
   };

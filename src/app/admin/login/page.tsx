@@ -2,6 +2,7 @@
 'use client';
 
 import { useState }  from 'react';
+import { markOwner } from '@/lib/analytics';
 import { useRouter } from 'next/navigation';
 import { supabase }  from '@/lib/supabase';
 import toast         from 'react-hot-toast';
@@ -39,6 +40,7 @@ export default function AdminLoginPage() {
     }
 
     toast.success(`Welcome back!`);
+    markOwner();
     router.push('/admin');
   };
 

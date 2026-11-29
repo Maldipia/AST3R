@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from 'react-hot-toast';
 import MetaPixel       from '@/components/MetaPixel';
+import AnalyticsTracker from '@/components/AnalyticsTracker';
 import WhatsAppButton  from '@/components/WhatsAppButton';
 import { Suspense }  from 'react';
 import './globals.css';
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WhatsAppButton />
 
         <Suspense fallback={null}><MetaPixel /></Suspense>
+        <Suspense fallback={null}><AnalyticsTracker /></Suspense>
         <Toaster
           position="bottom-center"
           toastOptions={{

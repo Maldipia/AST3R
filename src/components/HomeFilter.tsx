@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { track } from '@/lib/analytics';
 import Image from 'next/image';
 import Link  from 'next/link';
 import { formatPrice } from '@/lib/utils';
@@ -24,6 +25,13 @@ export default function HomeFilter({
 }) {
   const [search, setSearch] = useState('');
   const [cat,    setCat]    = useState('All');
+  // analytics: record a search once the shopper pauses typing
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) return;
+    const t = setTimeout(() => track('search', { d: { q: q.slice(0, 60) } }), 1200);
+    return () => clearTimeout(t);
+  }, [search]);
   const [wishlist, setWishlist] = useState<string[]>([]);
 
   useEffect(() => {
@@ -55,7 +63,7 @@ export default function HomeFilter({
         {/* Category tabs */}
         <div className="flex items-center overflow-x-auto scrollbar-none flex-1 border-b border-[#E8E6E2]">
           {categories.map(c => (
-            <button key={c} onClick={() => setCat(c)}
+            <button key={c} onClick={() => { setCat(c); if (c !== 'All') track('category_view', { d: { category: c } }); }}
               className={`flex-shrink-0 px-4 py-3 text-[11px] tracking-[0.25em] uppercase font-medium transition-all border-b-2 -mb-px
                 ${cat === c
                   ? 'text-brand-black border-brand-black'

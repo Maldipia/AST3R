@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { addToCart } from '@/lib/cart';
+import { track } from '@/lib/analytics';
 import { formatPrice } from '@/lib/utils';
 
 interface SizeOption { size: string; quantity: number; }
@@ -58,6 +59,7 @@ export default function OrderButton({ sku, name, price, salePrice, imageUrl, inS
     if (hasSizes && !selected) { nudgeSizes(); return; }
     if (hasSizes && selStock <= 0) { toast.error('That size is out of stock'); return; }
     addToCart({ sku, name, price: checkoutPrice, image_url: imageUrl, size: selected });
+    track('add_to_cart', { ic: sku, sku, d: { size: selected || null, qty: 1 } });
     if (typeof window !== 'undefined' && (window as any).fbq)
       (window as any).fbq('track', 'AddToCart', { content_ids: [sku], value: checkoutPrice, currency: 'PHP' });
     toast.success(`✓ Added${selected ? ` — Size ${selected}` : ''}`, { duration: 2200 });
@@ -69,6 +71,7 @@ export default function OrderButton({ sku, name, price, salePrice, imageUrl, inS
     if (hasSizes && !selected) { nudgeSizes(); return; }
     if (!canOrder) return;
     addToCart({ sku, name, price: checkoutPrice, image_url: imageUrl, size: selected });
+    track('add_to_cart', { ic: sku, sku, d: { size: selected || null, qty: 1 } });
     if (typeof window !== 'undefined' && (window as any).fbq)
       (window as any).fbq('track', 'InitiateCheckout', { content_ids: [sku], value: checkoutPrice, currency: 'PHP' });
     window.dispatchEvent(new Event('cart-updated'));
