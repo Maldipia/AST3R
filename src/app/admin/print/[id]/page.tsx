@@ -28,7 +28,7 @@ export default async function PrintSlip({ params }: { params: { id: string } }) 
         </button>
         <div style={{borderBottom:'2px solid #111',paddingBottom:'12px',marginBottom:'16px',display:'flex',justifyContent:'space-between'}}>
           <div>
-            <div className="brand">AST3R</div>
+            <img src="/brand/ast3r-logo-master.jpg" alt="AST3R — Effortless Lifestyle Fashion" style={{height:'64px',width:'auto',display:'block'}} />
             <div style={{fontSize:'10px',color:'#888'}}>SVC Amadeo, Cavite · 0967-4000-040 · inquiry@ast3r.store</div>
           </div>
           <div style={{textAlign:'right'}}>
@@ -77,7 +77,7 @@ export default async function PrintSlip({ params }: { params: { id: string } }) 
           <div>{order.special_req}</div>
         </div>}
         <div style={{marginTop:'24px',borderTop:'1px solid #ddd',paddingTop:'12px',fontSize:'10px',color:'#888',textAlign:'center'}}>
-          AST3R Fashion · @ast3r.ph · Thank you for your purchase!
+          AST3R · @ast3r.ph · Thank you for your purchase!
         </div>
       </body>
     </html>

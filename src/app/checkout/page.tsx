@@ -61,12 +61,16 @@ export default function CheckoutPage() {
     // Restore form if returning from payment page
     const savedForm = sessionStorage.getItem('ast3r_order_form');
     if (savedForm) {
-      try { setForm(JSON.parse(savedForm)); } catch {}
+      try {
+        const saved = JSON.parse(savedForm);
+        // address_full is saved combined; put the street line back in the street box
+        setForm({ ...saved, address_full: saved.street ?? saved.address_full });
+      } catch {}
     }
 
     // Load related products (exclude cart items)
     const skus = cartData.map((i: CartItem) => i.sku);
-    const cats = [...new Set(cartData.map((i: CartItem) => i.sku.split('-').slice(0,2).join('-')))];
+    const cats = Array.from(new Set(cartData.map((i: CartItem) => i.sku.split('-').slice(0,2).join('-'))));
     supabase.from('products')
       .select('sku, name, price, compare_price, image_url, category')
       .eq('status', 'active')
@@ -132,6 +136,7 @@ export default function CheckoutPage() {
 
     sessionStorage.setItem('ast3r_order_form', JSON.stringify({
       ...form,
+      street:          form.address_full,
       address_full:    fullAddress,
       shipping_fee:    shippingFee,
       cod_shipping_fee: codFee,
@@ -157,7 +162,7 @@ export default function CheckoutPage() {
       {/* Top bar */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/" className="font-serif text-lg tracking-[0.15em] text-gray-900">AST3R</Link>
+          <Link href="/" aria-label="AST3R home"><img src="/brand/ast3r-symbol.png" alt="AST3R" width={36} height={33} className="h-8 w-auto" /></Link>
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <span className="font-semibold text-gray-900">1. Details</span>
             <span className="mx-1 text-gray-300">—</span>
@@ -207,7 +212,7 @@ export default function CheckoutPage() {
                 </details>
               </div>
 
-              {/* Personal Info */}}
+              {/* Personal Info */}
               <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
                 <h2 className="font-semibold text-gray-900">Personal Information</h2>
 
@@ -329,7 +334,7 @@ export default function CheckoutPage() {
                           <p className="text-xs text-gray-500 mt-0.5">
                             1st item: <strong>₱199</strong> · Each additional item: <strong>+₱99</strong>
                           </p>
-                          <p className="text-sm font-bold text-orange-500 mt-1">
+                          <p className="text-sm font-bold text-brand-green mt-1">
                             Your order ({totalItems} item{totalItems !== 1 ? 's' : ''}): <strong>{formatPrice(codFee)}</strong> if COD
                           </p>
                         </div>
@@ -429,7 +434,7 @@ export default function CheckoutPage() {
                 )}
 
                 {!selectedRegion && (
-                  <p className="text-xs text-orange-500 text-center bg-orange-50 border border-orange-200 rounded-lg p-2">
+                  <p className="text-xs text-brand-green text-center bg-[#FFFBF2] border border-[#E9C98A] rounded-lg p-2">
                     Select your region to see shipping fee
                   </p>
                 )}
@@ -455,13 +460,13 @@ export default function CheckoutPage() {
                   <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden mb-2">
                     {p.image_url
                       ? <Image src={p.image_url} alt={p.name} fill className="object-cover object-top group-hover:scale-105 transition-transform duration-500" sizes="150px"/>
-                      : <div className="absolute inset-0 flex items-center justify-center text-gray-200 font-serif text-xs">AST3R</div>}
+                      : <div className="absolute inset-0 flex items-center justify-center"><img src="/brand/ast3r-symbol.png" alt="" aria-hidden="true" className="w-6 opacity-25" /></div>}
                   </div>
                   <p className="text-[10px] text-gray-400 uppercase tracking-widest">{p.category}</p>
-                  <p className="text-xs font-medium text-gray-900 line-clamp-1 group-hover:text-orange-500 transition-colors">{p.name}</p>
+                  <p className="text-xs font-medium text-gray-900 line-clamp-1 group-hover:text-brand-green transition-colors">{p.name}</p>
                   <div className="flex items-baseline gap-1.5 mt-0.5">
                     {onSale
-                      ? <><span className="text-xs text-orange-500 font-medium">{formatPrice(p.compare_price)}</span>
+                      ? <><span className="text-xs text-brand-green font-medium">{formatPrice(p.compare_price)}</span>
                           <span className="text-[10px] text-gray-400 line-through">{formatPrice(p.price)}</span></>
                       : <span className="text-xs font-medium">{formatPrice(p.price)}</span>}
                   </div>

@@ -1166,9 +1166,10 @@ export default function AdminPage() {
     let count = 0;
     for (const p of targets) {
       const salePrice = Math.round(p.price * (1 - pct / 100));
-      const { error } = await adminFetch('/api/admin/update-product', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sku: p.sku, compare_price: salePrice }) });
-      if (!error) count++;
+      const res = await adminFetch('/api/admin/update-product', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sku: p.sku, compare_price: salePrice }) });
+      if (res.ok) count++;
     }
+    if (count < targets.length) toast.error(`${targets.length - count} products could not be updated`);
     toast.success(`Applied ${pct}% off to ${count} products`);
     setBulkBusy(false);
     setBulkSale(false);

@@ -7,6 +7,7 @@ import { formatPrice, getStockLabel } from '@/lib/utils';
 import OrderButton from './OrderButton';
 import WishlistButton from './WishlistButton';
 import ImageGallery from './ImageGallery';
+import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import QRDownload from './QRDownload';
 import ReviewForm from './ReviewForm';
@@ -24,13 +25,13 @@ export async function generateMetadata(
     .select('name, description, image_url')
     .eq('sku', props.params.sku)
     .single();
-  if (!data) return { title: 'Product Not Found  -  AST3R Fashion' };
+  if (!data) return { title: 'Product not found — AST3R' };
   return {
-    title: data.name + '  -  AST3R Fashion',
+    title: data.name + ' — AST3R',
     description: data.description ? data.description.slice(0, 155) : '',
     openGraph: {
       images: [{ url: data.image_url }],
-      title: data.name + '  -  AST3R Fashion',
+      title: data.name + ' — AST3R',
     },
   };
 }
@@ -72,7 +73,14 @@ export default async function ProductPage(
 
   const comparePrice: number | null = cpRes.data?.compare_price ?? null;
   const videoUrl: string | null = cpRes.data?.video_url ?? null;
-  const sizeInventory = sizeRes.data || [];
+  const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', 'FREE SIZE'];
+  const sizeRank = (v: string) => {
+    const n = parseInt(v, 10);
+    if (!isNaN(n)) return n;
+    const i = SIZE_ORDER.indexOf(String(v).toUpperCase());
+    return i === -1 ? 999 : 100 + i;
+  };
+  const sizeInventory = [...(sizeRes.data || [])].sort((a: any, b: any) => sizeRank(a.size) - sizeRank(b.size));
   const extraImages = imagesRes.data || [];
   const relatedProducts = relatedRes.data || [];
   const reviews = reviewsRes.data || [];
@@ -194,7 +202,7 @@ export default async function ProductPage(
               {/* Info */}
               <div className="mt-6 space-y-3 border-t border-brand-light pt-6">
                 <div className="text-xs text-brand-gray">🚚 Nationwide delivery via LBC / J&T</div>
-                <div className="text-xs text-brand-gray">📦 Worldwide shipping available</div>
+                <div className="text-xs text-brand-gray">📦 International delivery available at checkout</div>
                 <div className="text-xs text-brand-gray">💬 Questions? inquiry@ast3r.store</div>
                 <div className="text-xs text-brand-gray">📍 Walk-in: SVC Amadeo, Cavite</div>
               </div>
@@ -355,12 +363,7 @@ export default async function ProductPage(
       />
       <RecentlyViewed currentSku={product.sku} />
 
-      <footer className="border-t border-brand-light bg-brand-cream py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <span className="font-serif text-xl tracking-widest text-brand-black">AST3R</span>
-          <p className="text-xs text-brand-gray mt-2 tracking-wide">Trendy · High-Quality · Comfort</p>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

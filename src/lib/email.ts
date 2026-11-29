@@ -3,9 +3,10 @@
 // Set RESEND_API_KEY in Vercel env vars
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL     = 'AST3R Fashion <inquiry@ast3r.store>';
+const FROM_EMAIL     = 'AST3R <inquiry@ast3r.store>';
 const ADMIN_EMAIL    = 'inquiry@ast3r.store';
-const BRAND_COLOR    = '#E8571A';
+const BRAND_COLOR    = '#0B2812'; // Forest Green
+const GOLD           = '#BDA372'; // Champagne Gold (accents only)
 const APP_URL        = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ast3r.store';
 
 async function sendEmail(to: string, subject: string, html: string) {
@@ -30,34 +31,32 @@ async function sendEmail(to: string, subject: string, html: string) {
 function baseTemplate(content: string) {
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
-  body { font-family: 'DM Sans', Arial, sans-serif; background: #F2F0EC; margin: 0; padding: 0; }
+  body { font-family: Inter, Arial, sans-serif; background: #FBF6F2; margin: 0; padding: 0; color: #171717; }
   .wrap { max-width: 560px; margin: 32px auto; background: #fff; }
-  .header { background: #0A0A0A; padding: 32px; text-align: center; }
-  .logo { color: #fff; font-size: 28px; letter-spacing: 8px; font-weight: 400; margin: 0; }
-  .tagline { color: #888; font-size: 11px; letter-spacing: 3px; margin: 6px 0 0; }
-  .body { padding: 32px; }
+  .header { background: #FBF6F2; padding: 28px 32px 20px; text-align: center; border-bottom: 1px solid ${GOLD}; }
+  .logo { display: block; margin: 0 auto; width: 200px; height: auto; border: 0; }
+    .body { padding: 32px; }
   .orange { color: ${BRAND_COLOR}; }
-  .order-box { background: #0A0A0A; color: #fff; padding: 20px; text-align: center; margin: 24px 0; }
-  .order-code { font-size: 22px; letter-spacing: 4px; color: ${BRAND_COLOR}; font-family: monospace; }
+  .order-box { background: ${BRAND_COLOR}; color: #FBF6F2; padding: 20px; text-align: center; margin: 24px 0; }
+  .order-code { font-size: 22px; letter-spacing: 4px; color: ${GOLD}; font-family: monospace; }
   .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #F0F0ED; font-size: 13px; }
-  .label { color: #8A8A8A; }
+  .label { color: #5C5C5C; }
   .badge { display: inline-block; background: #FEF3C7; color: #92400E; padding: 3px 10px; font-size: 11px; border-radius: 2px; }
-  .footer { background: #F5F5F3; padding: 24px; text-align: center; }
-  .footer p { color: #8A8A8A; font-size: 11px; margin: 4px 0; }
+  .footer { background: #FBF6F2; padding: 24px; text-align: center; border-top: 1px solid #E6DED4; }
+  .footer p { color: #5C5C5C; font-size: 11px; margin: 4px 0; }
   .btn { display: inline-block; background: ${BRAND_COLOR}; color: #fff; padding: 12px 28px; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin: 16px 0; }
-  h2 { color: #0A0A0A; font-size: 20px; font-weight: 400; margin: 0 0 16px; }
+  h2 { color: ${BRAND_COLOR}; font-size: 20px; font-weight: 600; margin: 0 0 16px; }
   p { color: #444; font-size: 14px; line-height: 1.6; }
 </style></head><body>
 <div class="wrap">
   <div class="header">
-    <p class="logo">AST3R</p>
-    <p class="tagline">ELEVATED ESSENTIALS</p>
+    <img class="logo" src="${APP_URL}/brand/ast3r-logo-master.jpg" alt="AST3R — Effortless Lifestyle Fashion" width="200">
   </div>
   <div class="body">${content}</div>
   <div class="footer">
     <p>📧 inquiry@ast3r.store &nbsp;|&nbsp; 📞 0967-4000-040</p>
     <p>📍 Amadeo, Cavite, Philippines &nbsp;|&nbsp; 📱 @ast3r.ph</p>
-    <p style="margin-top:12px;">© ${new Date().getFullYear()} AST3R Fashion. All rights reserved.</p>
+    <p style="margin-top:12px;">© ${new Date().getFullYear()} AST3R®. All rights reserved.</p>
   </div>
 </div>
 </body></html>`;
@@ -121,7 +120,7 @@ export async function sendOrderConfirmation(order: {
     </p>
   `);
 
-  return sendEmail(order.email, `Order Confirmed — ${order.order_code} | AST3R Fashion`, html);
+  return sendEmail(order.email, `Order Confirmed — ${order.order_code} | AST3R`, html);
 }
 
 // ── Admin new order alert ─────────────────────────────────────
