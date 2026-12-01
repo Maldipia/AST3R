@@ -24,7 +24,7 @@ export default function StorePage() {
                   <span className="text-xl flex-shrink-0">📍</span>
                   <div>
                     <p className="text-xs font-medium tracking-widest uppercase text-brand-gray mb-1">Address</p>
-                    <p className="text-sm text-brand-black">Amadeo, Cavite<br />Philippines</p>
+                    <p className="text-sm text-brand-black">SVC Amadeo, Cavite<br />Philippines</p>
                   </div>
                 </div>
 
@@ -53,7 +53,7 @@ export default function StorePage() {
                   <div>
                     <p className="text-xs font-medium tracking-widest uppercase text-brand-gray mb-1">Getting Here</p>
                     <p className="text-sm text-brand-gray leading-relaxed">
-                      Located in Amadeo, Cavite, Philippines. 
+                      Located at SVC Amadeo, Cavite, Philippines. 
                       Accessible via STAR Tollway or Aguinaldo Highway.
                     </p>
                   </div>
@@ -73,17 +73,17 @@ export default function StorePage() {
             {/* Map */}
             <div className="bg-white border border-brand-light overflow-hidden">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30891.47!2d120.92!3d14.11!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33bd5b6c7de2ef85%3A0x5c19d51cce6f3580!2sTagaytay%2C%20Cavite!5e0!3m2!1sen!2sph!4v1"
+                src="https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sAmadeo,+Cavite,+Philippines!6i14"
                 width="100%"
                 height="350"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="AST3R Store Location"
+                title="Map: AST3R store, SVC Amadeo, Cavite"
               />
               <div className="p-4">
-                <a href="https://maps.google.com/?q=Tagaytay+City+Cavite+Philippines"
+                <a href="https://www.google.com/maps/search/?api=1&query=Amadeo%2C+Cavite%2C+Philippines"
                   target="_blank" rel="noopener noreferrer"
                   className="btn-outline py-2.5 px-5 text-xs inline-block">
                   📍 Open in Google Maps

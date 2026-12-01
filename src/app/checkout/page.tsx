@@ -268,7 +268,7 @@ export default function CheckoutPage() {
                     <label className="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wider">City / Municipality *</label>
                     <input type="text" value={form.city}
                       onChange={e => set('city', e.target.value)}
-                      placeholder="e.g. Tagaytay City"
+                      placeholder="e.g. Dasmariñas City"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-gray-900 transition-all" required />
                   </div>
                   <div>
