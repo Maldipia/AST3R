@@ -55,7 +55,7 @@ function baseTemplate(content: string) {
   <div class="body">${content}</div>
   <div class="footer">
     <p>📧 inquiry@ast3r.store &nbsp;|&nbsp; 📞 0967-4000-040</p>
-    <p>📍 Amadeo, Cavite, Philippines &nbsp;|&nbsp; 📱 @ast3r.ph</p>
+    <p>📍 SVC Amadeo, Cavite, Philippines &nbsp;|&nbsp; 📱 @ast3r.ph</p>
     <p style="margin-top:12px;">© ${new Date().getFullYear()} AST3R®. All rights reserved.</p>
   </div>
 </div>
