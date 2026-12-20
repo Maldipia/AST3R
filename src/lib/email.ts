@@ -160,6 +160,29 @@ export async function sendAdminOrderAlert(order: {
   return sendEmail(to, `🛍️ New Order — ${order.order_code} (₱${order.total_amount.toLocaleString()})`, html);
 }
 
+// ── Owner's daily sales totals ────────────────────────────────
+export async function sendOwnerDailyReport(r: {
+  period: { day: string; monthStart: string; prevStart: string; prevEnd: string };
+  totals: Record<'day' | 'month' | 'prev', { orders: number; cancelled: number; total: number }>;
+  pending: number; paid: number;
+}) {
+  const owner = process.env.ORDER_ALERT_EMAIL;
+  if (!owner) return { ok: false };
+  const peso = (n: number) => '₱' + Math.round(n).toLocaleString('en-PH');
+  const { period: p, totals: t } = r;
+  const change = t.prev.total ? Math.round((t.month.total / t.prev.total - 1) * 1000) / 10 : null;
+  const rows: [string, string | number][] = [
+    ['Sales', peso(t.day.total)], ['Orders', t.day.orders], ['Cancelled', t.day.cancelled],
+    [`Month to date (${p.monthStart} to ${p.day})`, `${peso(t.month.total)}, ${t.month.orders} orders`],
+    [`Same days last month (${p.prevStart} to ${p.prevEnd})`, `${peso(t.prev.total)}, ${t.prev.orders} orders${change === null ? '' : `, change ${change}%`}`],
+    ['New, not yet paid', r.pending], ['Paid, to ship', r.paid],
+  ];
+  return sendEmail(owner, `AST3R Daily Report ${p.day}: ${peso(t.day.total)}, ${t.day.orders} orders`, baseTemplate(`
+    <h2>AST3R Daily Report, ${p.day}</h2>
+    ${rows.map(([k, v]) => `<div class="row"><span class="label">${k}</span>&nbsp;<strong>${v}</strong></div>`).join('')}
+    <p>Sales are all orders that are not cancelled.</p>`));
+}
+
 // ── Shipping update ───────────────────────────────────────────
 export async function sendShippingUpdate(order: {
   order_code: string;
