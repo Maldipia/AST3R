@@ -5,11 +5,13 @@
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL     = 'AST3R <inquiry@ast3r.store>';
 const ADMIN_EMAIL    = 'inquiry@ast3r.store';
+// Owner's own inbox for new-order alerts (set in Vercel; this repo is public)
+const ORDER_ALERT_EMAIL = process.env.ORDER_ALERT_EMAIL;
 const BRAND_COLOR    = '#0B2812'; // Forest Green
 const GOLD           = '#BDA372'; // Champagne Gold (accents only)
 const APP_URL        = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ast3r.store';
 
-async function sendEmail(to: string, subject: string, html: string) {
+async function sendEmail(to: string | string[], subject: string, html: string) {
   if (!RESEND_API_KEY) {
     console.warn('RESEND_API_KEY not set — email skipped');
     return { ok: false };
@@ -19,8 +21,10 @@ async function sendEmail(to: string, subject: string, html: string) {
       method:  'POST',
       headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: FROM_EMAIL, to, subject, html }),
+      signal: AbortSignal.timeout(8000),
     });
     const data = await res.json();
+    if (!res.ok) console.error('Email rejected:', res.status, data?.message);
     return { ok: res.ok, data };
   } catch (e) {
     console.error('Email error:', e);
@@ -152,7 +156,8 @@ export async function sendAdminOrderAlert(order: {
     </div>
   `);
 
-  return sendEmail(ADMIN_EMAIL, `🛍️ New Order — ${order.order_code} (₱${order.total_amount.toLocaleString()})`, html);
+  const to = ORDER_ALERT_EMAIL ? [ADMIN_EMAIL, ORDER_ALERT_EMAIL] : ADMIN_EMAIL;
+  return sendEmail(to, `🛍️ New Order — ${order.order_code} (₱${order.total_amount.toLocaleString()})`, html);
 }
 
 // ── Shipping update ───────────────────────────────────────────

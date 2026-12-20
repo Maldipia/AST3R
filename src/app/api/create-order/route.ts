@@ -97,8 +97,12 @@ export async function POST(req: NextRequest) {
           name: names.get(l.sku) || l.sku, sku: l.sku, quantity: l.quantity, price: Number(l.price), size: l.size,
         })),
       };
-      if (orderForm.email) sendOrderConfirmation(emailOrder).catch(e => console.error('Customer email failed:', e));
-      sendAdminOrderAlert(emailOrder).catch(e => console.error('Admin email failed:', e));
+      // Awaited: Vercel can stop the function once the response is sent, which
+      // would drop the emails. Neither email can fail the order.
+      await Promise.all([
+        orderForm.email ? sendOrderConfirmation(emailOrder).catch(e => console.error('Customer email failed:', e)) : null,
+        sendAdminOrderAlert(emailOrder).catch(e => console.error('Admin email failed:', e)),
+      ]);
     }
 
     // Analytics: purchases are recorded server-side only (amount taken from the saved order).
